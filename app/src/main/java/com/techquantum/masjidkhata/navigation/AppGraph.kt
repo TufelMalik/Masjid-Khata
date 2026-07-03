@@ -1,14 +1,14 @@
-package com.techquantum.masjidkhata.module.home.navigation
+package com.techquantum.masjidkhata.navigation
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
-import com.techquantum.masjidkhata.module.home.ui.HomeScreen
+import com.techquantum.masjidkhata.module.dashboard.ui.DashboardScreen
 
 fun NavGraphBuilder.homeGraph(navController: NavHostController) {
 
-    composable<HomeRoute.Home> {
-        HomeScreen()
+    composable<MasjidAppRoute.Home> {
+        DashboardScreen()
     }
 
 }

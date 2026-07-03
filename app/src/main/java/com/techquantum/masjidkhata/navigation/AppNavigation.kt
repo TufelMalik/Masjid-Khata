@@ -7,8 +7,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
-import com.techquantum.masjidkhata.module.home.navigation.HomeRoute
-import com.techquantum.masjidkhata.module.home.navigation.homeGraph
 
 @Composable
 fun AppNavigation(
@@ -17,7 +15,7 @@ fun AppNavigation(
 ) {
     NavHost(
         navController = navController,
-        startDestination = HomeRoute.Home,
+        startDestination = MasjidAppRoute.Home,
         modifier = Modifier.padding(
             top = paddingValues.calculateTopPadding(),
             bottom = 0.dp
