@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 
@@ -15,10 +14,9 @@ fun AppNavigation(
 ) {
     NavHost(
         navController = navController,
-        startDestination = MasjidAppRoute.Home,
+        startDestination = MasjidAppRoute.Splash,
         modifier = Modifier.padding(
-            top = paddingValues.calculateTopPadding(),
-            bottom = 0.dp
+            bottom = paddingValues.calculateBottomPadding()
         )
     ) {
         homeGraph(navController = navController)
