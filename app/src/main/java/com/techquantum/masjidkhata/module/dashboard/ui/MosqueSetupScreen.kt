@@ -9,18 +9,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.techquantum.masjidkhata.R
 import com.techquantum.masjidkhata.module.dashboard.components.MosqueSetupForm
@@ -29,27 +28,32 @@ import com.techquantum.masjidkhata.module.dashboard.viewmodel.MosqueSetupViewMod
 import com.techquantum.masjidkhata.navigation.MasjidAppRoute
 import com.techquantum.masjidkhata.theme.BgCream
 import com.techquantum.masjidkhata.theme.PrimaryGreen
-import com.techquantum.masjidkhata.utils.PreferenceManager
 
 @Composable
 fun MosqueSetupScreen(
     navController: NavHostController,
-    viewModel: MosqueSetupViewModel = viewModel()
+    viewModel: MosqueSetupViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
-    val context = LocalContext.current
-    val preferenceManager = remember { PreferenceManager(context) }
+    val state by viewModel.state.collectAsState()
+
+    LaunchedEffect(state.saveSuccess) {
+        if (state.saveSuccess) {
+            if (state.mosqueId == null || state.mosqueId == 0) {
+                navController.navigate(MasjidAppRoute.CreatePin) {
+                    popUpTo(MasjidAppRoute.MosqueSetup()) { inclusive = true }
+                }
+            } else {
+                navController.popBackStack()
+            }
+        }
+    }
 
     Scaffold(
         bottomBar = {
             BottomPinnedButton(
-                text = stringResource(id = R.string.btn_start_mosque),
-                onClick = {
-                    preferenceManager.isMosqueAdded = true
-                    navController.navigate(MasjidAppRoute.PinEntry) {
-                        popUpTo(MasjidAppRoute.MosqueSetup) { inclusive = true }
-                    }
-                }
+                text = if (state.mosqueId == null || state.mosqueId == 0) stringResource(id = R.string.btn_start_mosque) else "Tabdeeli Mahfooz Karein",
+                onClick = { viewModel.saveMosque() },
+                isLoading = state.isSaving
             )
         },
         containerColor = BgCream
@@ -62,22 +66,23 @@ fun MosqueSetupScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            // Header with Logo and Title
             item(span = { GridItemSpan(maxLineSpan) }) {
                 MosqueSetupHeader()
             }
 
-            // Form Card with Input Fields
             item(span = { GridItemSpan(maxLineSpan) }) {
                 MosqueSetupForm(
-                    mosqueName = uiState.name,
-                    onMosqueNameChange = { viewModel.updateName(it) },
-                    address = uiState.address,
-                    onAddressChange = { viewModel.updateAddress(it) },
-                    committeeName = uiState.committeeName,
-                    onCommitteeNameChange = { viewModel.updateCommittee(it) },
-                    contactNo = uiState.contactNo,
-                    onContactNoChange = { viewModel.updateContact(it) }
+                    mosqueName = state.name,
+                    onMosqueNameChange = { viewModel.onNameChange(it) },
+                    address = state.address,
+                    onAddressChange = { viewModel.onAddressChange(it) },
+                    contactNo = state.contact,
+                    onContactNoChange = { viewModel.onContactChange(it) },
+                    registrationNo = state.registrationNo,
+                    onRegistrationNoChange = { viewModel.onRegistrationNoChange(it) },
+                    nameError = state.nameError,
+                    addressError = state.addressError,
+                    contactError = state.contactError
                 )
             }
         }
@@ -88,7 +93,8 @@ fun MosqueSetupScreen(
 private fun BottomPinnedButton(
     text: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isLoading: Boolean = false
 ) {
     Box(
         modifier = modifier
@@ -97,28 +103,33 @@ private fun BottomPinnedButton(
     ) {
         Button(
             onClick = onClick,
+            enabled = !isLoading,
             colors = ButtonDefaults.buttonColors(containerColor = PrimaryGreen),
             shape = RoundedCornerShape(10.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp)
         ) {
-            Row(
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = text,
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = null,
-                    tint = Color.White
-                )
+            if (isLoading) {
+                CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
+            } else {
+                Row(
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = text,
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        tint = Color.White
+                    )
+                }
             }
         }
     }

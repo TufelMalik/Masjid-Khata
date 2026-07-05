@@ -11,13 +11,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.techquantum.masjidkhata.R
 import com.techquantum.masjidkhata.theme.PrimaryGreen
 import com.techquantum.masjidkhata.theme.TextSecondary
+import com.techquantum.masjidkhata.theme.White
 
 @Composable
 fun MosqueSetupHeader() {
@@ -36,7 +38,7 @@ fun MosqueSetupHeader() {
             Icon(
                 imageVector = Icons.Outlined.Mosque,
                 contentDescription = null,
-                tint = Color.White,
+                tint = White,
                 modifier = Modifier.size(48.dp)
             )
         }
@@ -45,7 +47,7 @@ fun MosqueSetupHeader() {
 
         // App Title
         Text(
-            text = "MasjidKhata",
+            text = stringResource(R.string.title_dashboard),
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
             color = PrimaryGreen
@@ -53,7 +55,7 @@ fun MosqueSetupHeader() {
 
         // App Subtitle
         Text(
-            text = "Apni Masjid ka Hisab, Aasaan aur Saaf",
+            text = stringResource(R.string.desc_app_tagline),
             fontSize = 14.sp,
             fontStyle = FontStyle.Italic,
             color = TextSecondary

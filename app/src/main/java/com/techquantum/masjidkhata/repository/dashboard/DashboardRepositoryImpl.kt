@@ -1,10 +1,10 @@
 package com.techquantum.masjidkhata.repository.dashboard
 
-
 import com.techquantum.masjidkhata.R
-import com.techquantum.masjidkhata.model.data.DashboardOverview
-import com.techquantum.masjidkhata.model.data.Transaction
-import com.techquantum.masjidkhata.model.data.IconType
+import com.techquantum.masjidkhata.model.dashboard.DashboardOverview
+import com.techquantum.masjidkhata.model.transaction.Transaction
+import com.techquantum.masjidkhata.model.transaction.IconType
+import com.techquantum.masjidkhata.model.mosque.MosqueItem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
@@ -34,5 +34,14 @@ class DashboardRepositoryImpl : DashboardRepository {
             )
         )
         emit(overview)
+    }
+
+    override fun getMosques(): Flow<List<MosqueItem>> = flow {
+        val mosques = listOf(
+            MosqueItem("1", "Masjid Al-Huda", "Downing St, Civil Lines, Mumbai", 245000.0, 0xFFE0E7E2),
+            MosqueItem("2", "Jama Masjid", "Main Chowk, Chandni, Delhi", 112500.0, 0xFFFFF3E0),
+            MosqueItem("3", "Madina Masjid", "Green Valley Road, Hyderabad", 125000.0, 0xFFE8F5E9)
+        )
+        emit(mosques)
     }
 }

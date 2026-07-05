@@ -1,6 +1,7 @@
 package com.techquantum.masjidkhata.module.reports.data
 
-import com.techquantum.masjidkhata.module.reports.states.ReportPreset
+import com.techquantum.masjidkhata.model.reports.ReportData
+import com.techquantum.masjidkhata.model.reports.ReportPreset
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 

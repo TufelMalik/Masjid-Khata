@@ -27,7 +27,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -36,14 +35,18 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.techquantum.masjidkhata.R
-import com.techquantum.masjidkhata.navigation.AppNavigation
+import com.techquantum.masjidkhata.navigation.NavGraph
 import com.techquantum.masjidkhata.navigation.MasjidAppRoute
 import com.techquantum.masjidkhata.theme.Divider
 import com.techquantum.masjidkhata.theme.MasjidKhataTheme
 import com.techquantum.masjidkhata.theme.PrimaryContainer
 import com.techquantum.masjidkhata.theme.TextSecondary
+import com.techquantum.masjidkhata.theme.White
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,11 +59,21 @@ class MainActivity : ComponentActivity() {
 
                 // Check if current screen is one of the main bottom navigation routes
                 val showBottomBar = currentDestination?.let { dest ->
-                    dest.hasRoute<MasjidAppRoute.Home>() ||
+                    dest.hasRoute<MasjidAppRoute.Dashboard>() ||
                             dest.hasRoute<MasjidAppRoute.History>() ||
                             dest.hasRoute<MasjidAppRoute.Reports>() ||
                             dest.hasRoute<MasjidAppRoute.Settings>()
                 } ?: false
+
+                val currentMosqueId = try {
+                    navBackStackEntry?.toRoute<MasjidAppRoute.Dashboard>()?.mosqueId
+                        ?: navBackStackEntry?.toRoute<MasjidAppRoute.History>()?.mosqueId
+                        ?: navBackStackEntry?.toRoute<MasjidAppRoute.Reports>()?.mosqueId
+                        ?: 0
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    0
+                }
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
@@ -68,12 +81,13 @@ class MainActivity : ComponentActivity() {
                         if (showBottomBar) {
                             BottomNavBar(
                                 navController = navController,
-                                currentDestination = currentDestination
+                                currentDestination = currentDestination,
+                                mosqueId = currentMosqueId
                             )
                         }
                     }
                 ) { innerPadding ->
-                    AppNavigation(
+                    NavGraph(
                         navController = navController,
                         paddingValues = innerPadding
                     )
@@ -86,23 +100,24 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun BottomNavBar(
     navController: NavHostController,
-    currentDestination: androidx.navigation.NavDestination?
+    currentDestination: androidx.navigation.NavDestination?,
+    mosqueId: Int
 ) {
     val items = listOf(
         BottomNavItem(
-            route = MasjidAppRoute.Home,
+            route = MasjidAppRoute.Dashboard(mosqueId),
             titleResId = R.string.nav_home,
             selectedIcon = Icons.Filled.Dashboard,
             unselectedIcon = Icons.Outlined.Dashboard
         ),
         BottomNavItem(
-            route = MasjidAppRoute.History,
+            route = MasjidAppRoute.History(mosqueId),
             titleResId = R.string.nav_history,
             selectedIcon = Icons.AutoMirrored.Filled.ReceiptLong,
             unselectedIcon = Icons.AutoMirrored.Outlined.ReceiptLong
         ),
         BottomNavItem(
-            route = MasjidAppRoute.Reports,
+            route = MasjidAppRoute.Reports(mosqueId),
             titleResId = R.string.nav_reports,
             selectedIcon = Icons.Filled.Analytics,
             unselectedIcon = Icons.Outlined.Analytics
@@ -118,7 +133,7 @@ fun BottomNavBar(
     Column {
         HorizontalDivider(color = Divider, thickness = 1.dp)
         NavigationBar(
-            containerColor = Color.White,
+            containerColor = White,
             tonalElevation = 0.dp,
             modifier = Modifier
                 .fillMaxWidth()
@@ -151,7 +166,7 @@ fun BottomNavBar(
                         )
                     },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = Color.White,
+                        selectedIconColor = White,
                         selectedTextColor = PrimaryContainer,
                         unselectedIconColor = TextSecondary,
                         unselectedTextColor = TextSecondary,

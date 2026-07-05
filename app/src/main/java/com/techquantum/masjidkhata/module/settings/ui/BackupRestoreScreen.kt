@@ -2,7 +2,6 @@ package com.techquantum.masjidkhata.module.settings.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -20,35 +19,36 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import com.techquantum.masjidkhata.R
 import com.techquantum.masjidkhata.module.settings.viewmodel.BackupRestoreViewModel
 import com.techquantum.masjidkhata.theme.*
+import com.techquantum.masjidkhata.utils.formatDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BackupRestoreScreen(
     navController: NavHostController,
-    viewModel: BackupRestoreViewModel = viewModel()
+    viewModel: BackupRestoreViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val state by viewModel.state.collectAsState()
+    val context = LocalContext.current
 
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White,
-                    scrolledContainerColor = Color.Unspecified,
-                    navigationIconContentColor = Color.Unspecified,
-                    titleContentColor = Color.Unspecified,
-                    actionIconContentColor = Color.Unspecified
+                    containerColor = White
                 ),
                 title = {
                     Text(
-                        "Backup & Restore",
+                        stringResource(R.string.title_backup_screen),
                         fontWeight = FontWeight.Bold,
                         color = PrimaryGreen
                     )
@@ -74,13 +74,12 @@ fun BackupRestoreScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Info Header Section
             item {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(Color.White)
+                        .background(White)
                         .border(1.dp, BorderColor, RoundedCornerShape(10.dp))
                         .padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -94,12 +93,12 @@ fun BackupRestoreScreen(
                     Spacer(Modifier.width(16.dp))
                     Column {
                         Text(
-                            "Ensure Your Financial Data is Safe",
+                            stringResource(R.string.label_backup_info_title),
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp
                         )
                         Text(
-                            "Regular local backups are essential for mosque transparency.",
+                            stringResource(R.string.label_backup_info_desc),
                             fontSize = 13.sp,
                             color = TextSecondary
                         )
@@ -107,64 +106,70 @@ fun BackupRestoreScreen(
                 }
             }
 
-            // Quick Create trigger element
             item {
                 Button(
-                    onClick = { viewModel.createLocalBackup() },
+                    onClick = { viewModel.createBackup(context) },
+                    enabled = !state.isCreating,
                     colors = ButtonDefaults.buttonColors(containerColor = GreenFill),
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(50.dp)
                 ) {
-                    Text("Create Backup Now", color = Color.White, fontWeight = FontWeight.Bold)
+                    if (state.isCreating) {
+                        CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
+                    } else {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Outlined.Backup, null, tint = Color.White)
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.btn_create_backup_now), color = White, fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
             }
 
             item {
                 Text(
-                    "AVAILABLE LOCAL BACKUPS",
+                    stringResource(R.string.header_available_backups),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextSecondary
                 )
             }
 
-            // Available file indices loop
-            items(uiState.backups) { backup ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(Color.White)
-                        .border(1.dp, BorderColor, RoundedCornerShape(10.dp))
-                        .padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Outlined.InsertDriveFile,
-                        contentDescription = null,
-                        tint = TextSecondary
-                    )
-                    Spacer(Modifier.width(16.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(backup.fileName, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Row(){
+            if (state.availableBackups.isEmpty()) {
+                item {
+                    Box(modifier = Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                        Text("Koi backup nahi mila", color = TextSecondary)
+                    }
+                }
+            } else {
+                items(state.availableBackups) { backup ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(White)
+                            .border(1.dp, BorderColor, RoundedCornerShape(10.dp))
+                            .padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Outlined.InsertDriveFile,
+                            contentDescription = null,
+                            tint = TextSecondary
+                        )
+                        Spacer(Modifier.width(16.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(backup.fileName, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             Text(
-                                "${backup.size} • ${backup.date}",
+                                "${backup.sizeKb} KB • ${formatDate(backup.createdAt)}",
                                 fontSize = 12.sp,
                                 color = TextSecondary
                             )
-                            Spacer(Modifier.width(16.dp))
-
-                            Text(
-                                text = "Restore",
-                                color = PrimaryGreen,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier
-                                    .clickable { viewModel.restoreBackup(backup.fileName) }
-                                    .padding(8.dp)
-                            )
+                        }
+                        TextButton(onClick = { /* Restore logic with URI */ }) {
+                            Text("Restore", color = PrimaryGreen, fontWeight = FontWeight.Bold)
                         }
                     }
                 }

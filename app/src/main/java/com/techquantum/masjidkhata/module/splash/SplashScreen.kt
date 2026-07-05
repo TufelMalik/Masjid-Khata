@@ -21,37 +21,34 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.rememberNavController
+import com.techquantum.masjidkhata.module.splash.viewmodel.SplashNavigationEvent
+import com.techquantum.masjidkhata.module.splash.viewmodel.SplashViewModel
 import com.techquantum.masjidkhata.navigation.MasjidAppRoute
-import com.techquantum.masjidkhata.theme.MasjidKhataTheme
 import com.techquantum.masjidkhata.theme.PrimaryGreen
-import com.techquantum.masjidkhata.utils.PreferenceManager
-import kotlinx.coroutines.delay
-import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
-fun SplashScreen(navController: NavHostController) {
+fun SplashScreen(
+    navController: NavHostController,
+    viewModel: SplashViewModel = hiltViewModel()
+) {
     val scale = remember { Animatable(0f) }
-    val context = LocalContext.current
-    val preferenceManager = remember { PreferenceManager(context) }
 
     LaunchedEffect(key1 = true) {
         scale.animateTo(
             targetValue = 1f,
             animationSpec = tween(durationMillis = 1000)
         )
-        delay(500.milliseconds)
-
-        if (preferenceManager.isMosqueAdded) {
-            navController.navigate(MasjidAppRoute.PinEntry) {
-                popUpTo(MasjidAppRoute.Splash) { inclusive = true }
+        
+        viewModel.navigationEvent.collect { event ->
+            val route = when (event) {
+                SplashNavigationEvent.EmptyDashboard -> MasjidAppRoute.EmptyDashboard
+                SplashNavigationEvent.PinEntry -> MasjidAppRoute.PinEntry
+                SplashNavigationEvent.MasjidList -> MasjidAppRoute.MasjidList
             }
-        } else {
-            navController.navigate(MasjidAppRoute.MosqueSetup) {
+            navController.navigate(route) {
                 popUpTo(MasjidAppRoute.Splash) { inclusive = true }
             }
         }
@@ -88,13 +85,5 @@ fun SplashScreen(navController: NavHostController) {
                 )
             }
         }
-    }
-}
-
-@Preview(showBackground = true, heightDp = 1000)
-@Composable
-fun SplashScreenPreview1000() {
-    MasjidKhataTheme {
-        SplashScreen(rememberNavController())
     }
 }

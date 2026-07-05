@@ -1,7 +1,7 @@
 package com.techquantum.masjidkhata.module.dashboard.states
 
 import androidx.compose.runtime.Immutable
-import com.techquantum.masjidkhata.model.data.IconType
+import com.techquantum.masjidkhata.model.dashboard.UiTransactionItem
 
 @Immutable
 sealed interface DashboardUiState {
@@ -18,14 +18,3 @@ sealed interface DashboardUiState {
     ) : DashboardUiState
     data class Error(val message: String) : DashboardUiState
 }
-
-@Immutable
-data class UiTransactionItem(
-    val id: String,
-    val titleResId: Int,
-    val date: String,
-    val formattedAmount: String,
-    val isIncome: Boolean,
-    val iconType: IconType,
-    val categoryResId: Int
-)

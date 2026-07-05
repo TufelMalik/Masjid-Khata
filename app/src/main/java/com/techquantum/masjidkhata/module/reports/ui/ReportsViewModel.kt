@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.techquantum.masjidkhata.module.reports.data.ReportsRepository
 import com.techquantum.masjidkhata.module.reports.data.ReportsRepositoryImpl
+import com.techquantum.masjidkhata.model.reports.ReportData
 import com.techquantum.masjidkhata.module.reports.states.ReportsUiState
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch

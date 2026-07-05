@@ -11,39 +11,33 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.techquantum.masjidkhata.R
 import com.techquantum.masjidkhata.module.settings.ui.components.PinInputField
 import com.techquantum.masjidkhata.module.settings.viewmodel.ChangePinViewModel
 import com.techquantum.masjidkhata.theme.*
-import com.techquantum.masjidkhata.utils.PreferenceManager
 import com.techquantum.masjidkhata.utils.components.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChangePinScreen(
     navController: NavHostController,
-    viewModel: ChangePinViewModel = viewModel()
+    viewModel: ChangePinViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
-    val context = LocalContext.current
-    val preferenceManager = remember { PreferenceManager(context) }
+    val uiState by viewModel.state.collectAsState()
 
-    LaunchedEffect(uiState.success) {
-        if (uiState.success) {
-            preferenceManager.securityPin = uiState.newPin
+    LaunchedEffect(uiState.saveSuccess) {
+        if (uiState.saveSuccess) {
             navController.popBackStack()
         }
     }
@@ -99,7 +93,7 @@ fun ChangePinScreen(
                     MasjidIconBox(
                         icon = Icons.Outlined.LockReset,
                         containerColor = PrimaryGreen,
-                        iconTint = Color.White,
+                        iconTint = White,
                         containerSize = 80.dp,
                         iconSize = 40.dp
                     )
@@ -123,9 +117,10 @@ fun ChangePinScreen(
                     Box(modifier = Modifier.padding(16.dp)) {
                         PinInputField(
                             label = stringResource(R.string.label_field_current_pin),
-                            value = uiState.currentPin,
-                            onValueChange = { viewModel.updateCurrentPin(it) },
+                            value = uiState.oldPin,
+                            onValueChange = { viewModel.onOldPinChange(it) },
                             subtitle = stringResource(R.string.label_current_pin_sub),
+                            error = uiState.oldPinError,
                             imeAction = ImeAction.Next
                         )
                     }
@@ -140,13 +135,15 @@ fun ChangePinScreen(
                         PinInputField(
                             label = stringResource(R.string.label_field_new_pin),
                             value = uiState.newPin,
-                            onValueChange = { viewModel.updateNewPin(it) },
+                            onValueChange = { viewModel.onNewPinChange(it) },
+                            error = uiState.newPinError,
                             imeAction = ImeAction.Next
                         )
                         PinInputField(
                             label = stringResource(R.string.label_field_confirm_pin),
                             value = uiState.confirmPin,
-                            onValueChange = { viewModel.updateConfirmPin(it) }
+                            onValueChange = { viewModel.onConfirmPinChange(it) },
+                            error = uiState.confirmPinError
                         )
                     }
                 }
@@ -156,7 +153,7 @@ fun ChangePinScreen(
 
             BottomPinnedActionBar(
                 buttonText = stringResource(R.string.btn_save_pin),
-                onClick = { viewModel.submitPinChange() }
+                onClick = { viewModel.validateAndSave() }
             )
         }
     }

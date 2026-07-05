@@ -1,63 +1,97 @@
 package com.techquantum.masjidkhata.module.history.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
+import com.techquantum.masjidkhata.data.db.dao.ExpenseDao
+import com.techquantum.masjidkhata.data.db.entity.ExpenseEntity
+import com.techquantum.masjidkhata.navigation.MasjidAppRoute
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 data class AddExpenseState(
-    val amount: String = "0.00",
-    val description: String = "",
-    val categories: List<String> = listOf("Imam Tankhwah", "Naib Imam", "Muazzin", "Bijli Bill", "Taamir", "Other"),
-    val selectedCategory: String = "Imam Tankhwah",
-    val date: String = "27-10-2023",
-    val paymentModes: List<String> = listOf("Cash", "UPI", "Bank"),
-    val selectedPaymentMode: String = "Cash",
+    val category: String = "Other",
+    val customCategory: String = "",
+    val amount: String = "",
+    val selectedDate: Long = System.currentTimeMillis(),
     val paidTo: String = "",
-    val attachments: List<String> = emptyList()
+    val paymentMode: String = "Cash",
+    val remarks: String = "",
+    val attachmentUri: String = "",
+    val amountError: String? = null,
+    val paidToError: String? = null,
+    val categoryError: String? = null,
+    val isSaving: Boolean = false,
+    val saveSuccess: Boolean = false
 )
 
-class AddExpenseViewModel : ViewModel() {
-    private val _uiState = MutableStateFlow(AddExpenseState())
-    val uiState: StateFlow<AddExpenseState> = _uiState.asStateFlow()
+@HiltViewModel
+class AddExpenseViewModel @Inject constructor(
+    private val expenseDao: ExpenseDao,
+    savedStateHandle: SavedStateHandle
+) : ViewModel() {
 
-    fun updateAmount(amount: String) {
-        if (amount.all { it.isDigit() }) {
-            _uiState.value = _uiState.value.copy(amount = amount)
+    private val mosqueId = savedStateHandle.toRoute<MasjidAppRoute.AddExpense>().mosqueId
+
+    private val _state = MutableStateFlow(AddExpenseState())
+    val state: StateFlow<AddExpenseState> = _state.asStateFlow()
+
+    fun onCategoryChange(value: String) = _state.update { it.copy(category = value, categoryError = null) }
+    fun onCustomCategoryChange(value: String) = _state.update { it.copy(customCategory = value, categoryError = null) }
+    fun onAmountChange(value: String) = _state.update { it.copy(amount = value, amountError = null) }
+    fun onDateChange(value: Long) = _state.update { it.copy(selectedDate = value) }
+    fun onPaidToChange(value: String) = _state.update { it.copy(paidTo = value, paidToError = null) }
+    fun onPaymentModeChange(value: String) = _state.update { it.copy(paymentMode = value) }
+    fun onRemarksChange(value: String) = _state.update { it.copy(remarks = value) }
+    fun onAttachmentUriChange(value: String) = _state.update { it.copy(attachmentUri = value) }
+
+    fun validateAndSave() {
+        val currentState = _state.value
+        var hasError = false
+
+        if (currentState.category == "Other" && currentState.customCategory.isBlank()) {
+            _state.update { it.copy(categoryError = "Category ka naam likhein") }
+            hasError = true
         }
-    }
 
-    fun updateDescription(desc: String) {
-        _uiState.value = _uiState.value.copy(description = desc)
-    }
-
-    fun selectCategory(cat: String) {
-        _uiState.value = _uiState.value.copy(selectedCategory = cat)
-    }
-
-    fun selectPaymentMode(mode: String) {
-        _uiState.value = _uiState.value.copy(selectedPaymentMode = mode)
-    }
-
-    fun updateDate(date: String) {
-        _uiState.value = _uiState.value.copy(date = date)
-    }
-
-    fun updatePaidTo(paidTo: String) {
-        _uiState.value = _uiState.value.copy(paidTo = paidTo)
-    }
-
-    fun removeAttachment(index: Int) {
-        val list = _uiState.value.attachments.toMutableList()
-        if (index in list.indices) {
-            list.removeAt(index)
-            _uiState.value = _uiState.value.copy(attachments = list)
+        val amountVal = currentState.amount.toDoubleOrNull()
+        if (amountVal == null) {
+            _state.update { it.copy(amountError = "Sahi raqam daalein") }
+            hasError = true
+        } else if (amountVal <= 0) {
+            _state.update { it.copy(amountError = "Raqam 0 se zyada honi chahiye") }
+            hasError = true
         }
-    }
 
-    fun addAttachment() {
-        val list = _uiState.value.attachments.toMutableList()
-        list.add("receipt_${list.size + 1}.png")
-        _uiState.value = _uiState.value.copy(attachments = list)
+        if (currentState.paidTo.isBlank()) {
+            _state.update { it.copy(paidToError = "Jise ada kiya uska naam zaruri hai") }
+            hasError = true
+        }
+
+        if (hasError) return
+
+        _state.update { it.copy(isSaving = true) }
+
+        viewModelScope.launch {
+            val expense = ExpenseEntity(
+                mosqueId = mosqueId,
+                category = currentState.category,
+                customCategory = currentState.customCategory,
+                amount = amountVal ?: 0.0,
+                date = currentState.selectedDate,
+                paidTo = currentState.paidTo,
+                paymentMode = currentState.paymentMode,
+                remarks = currentState.remarks,
+                attachmentUri = currentState.attachmentUri
+            )
+            expenseDao.insertExpense(expense)
+            _state.update { it.copy(isSaving = false, saveSuccess = true) }
+        }
     }
 }

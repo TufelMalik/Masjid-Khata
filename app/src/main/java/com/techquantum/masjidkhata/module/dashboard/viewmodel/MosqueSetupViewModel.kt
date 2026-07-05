@@ -1,49 +1,122 @@
 package com.techquantum.masjidkhata.module.dashboard.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import com.techquantum.masjidkhata.module.dashboard.states.MosqueSetupUiEvent
-import com.techquantum.masjidkhata.module.dashboard.states.MosqueSetupUiState
-import kotlinx.coroutines.flow.MutableSharedFlow
+import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
+import com.techquantum.masjidkhata.data.db.dao.MosqueDao
+import com.techquantum.masjidkhata.data.db.entity.MosqueEntity
+import com.techquantum.masjidkhata.navigation.MasjidAppRoute
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class MosqueSetupViewModel : ViewModel() {
-    private val _uiState = MutableStateFlow(MosqueSetupUiState())
-    val uiState: StateFlow<MosqueSetupUiState> = _uiState.asStateFlow()
+data class MosqueSetupState(
+    val name: String = "",
+    val address: String = "",
+    val contact: String = "",
+    val registrationNo: String = "",
+    val nameError: String? = null,
+    val addressError: String? = null,
+    val contactError: String? = null,
+    val isSaving: Boolean = false,
+    val saveSuccess: Boolean = false,
+    val mosqueId: Int? = null
+)
 
-    private val _uiEvent = MutableSharedFlow<MosqueSetupUiEvent>()
-    val uiEvent: SharedFlow<MosqueSetupUiEvent> = _uiEvent.asSharedFlow()
+@HiltViewModel
+class MosqueSetupViewModel @Inject constructor(
+    private val mosqueDao: MosqueDao,
+    savedStateHandle: SavedStateHandle
+) : ViewModel() {
 
-    fun updateName(value: String) = _uiState.update { it.copy(name = value) }
+    private val routeData = savedStateHandle.toRoute<MasjidAppRoute.MosqueSetup>()
+    
+    private val _state = MutableStateFlow(MosqueSetupState(mosqueId = routeData.mosqueId))
+    val state: StateFlow<MosqueSetupState> = _state.asStateFlow()
 
-    fun updateAddress(value: String) = _uiState.update { it.copy(address = value) }
-
-    fun updateCommittee(value: String) = _uiState.update { it.copy(committeeName = value) }
-
-    fun updateContact(value: String) = _uiState.update { it.copy(contactNo = value) }
-
-    /**
-     * Validates the mosque setup form data
-     * @return true if validation passes, false otherwise
-     */
-    fun validateForm(): Boolean {
-        val state = _uiState.value
-        return state.name.isNotBlank() && state.address.isNotBlank()
+    init {
+        routeData.mosqueId?.let {
+            loadMosque(it)
+        }
     }
 
-    /**
-     * Saves the mosque setup data
-     * In a real app, this would call a repository to persist the data
-     */
-    fun saveMosqueSetup() {
-        if (!validateForm()) {
-            // Emit validation error event
-            return
+    fun onNameChange(value: String) {
+        _state.update { it.copy(name = value, nameError = null) }
+    }
+
+    fun onAddressChange(value: String) {
+        _state.update { it.copy(address = value, addressError = null) }
+    }
+
+    fun onContactChange(value: String) {
+        _state.update { it.copy(contact = value, contactError = null) }
+    }
+
+    fun onRegistrationNoChange(value: String) {
+        _state.update { it.copy(registrationNo = value) }
+    }
+
+    fun loadMosque(id: Int) {
+        viewModelScope.launch {
+            val mosque = mosqueDao.getMosqueById(id)
+            mosque?.let {
+                _state.update { state ->
+                    state.copy(
+                        mosqueId = it.id,
+                        name = it.name,
+                        address = it.address,
+                        contact = it.contact,
+                        registrationNo = it.registrationNo
+                    )
+                }
+            }
         }
-        // Emit success event when data is saved
+    }
+
+    fun saveMosque() {
+        val currentState = _state.value
+        var hasError = false
+
+        if (currentState.name.isBlank()) {
+            _state.update { it.copy(nameError = "Masjid ka naam zaruri hai") }
+            hasError = true
+        }
+
+        if (currentState.address.isBlank()) {
+            _state.update { it.copy(addressError = "Pata zaruri hai") }
+            hasError = true
+        }
+
+        if (currentState.contact.isNotBlank() && currentState.contact.length != 10) {
+            _state.update { it.copy(contactError = "10 angka ka sahi number daalein") }
+            hasError = true
+        }
+
+        if (hasError) return
+
+        _state.update { it.copy(isSaving = true) }
+
+        viewModelScope.launch {
+            val mosque = MosqueEntity(
+                id = currentState.mosqueId ?: 0,
+                name = currentState.name,
+                address = currentState.address,
+                contact = currentState.contact,
+                registrationNo = currentState.registrationNo
+            )
+            
+            if (currentState.mosqueId == null || currentState.mosqueId == 0) {
+                mosqueDao.insertMosque(mosque)
+            } else {
+                mosqueDao.updateMosque(mosque)
+            }
+            
+            _state.update { it.copy(isSaving = false, saveSuccess = true) }
+        }
     }
 }

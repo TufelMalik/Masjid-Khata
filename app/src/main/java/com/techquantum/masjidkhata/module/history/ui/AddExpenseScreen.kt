@@ -1,76 +1,76 @@
 package com.techquantum.masjidkhata.module.history.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.rememberNavController
 import com.techquantum.masjidkhata.R
-import com.techquantum.masjidkhata.module.history.ui.components.*
 import com.techquantum.masjidkhata.module.history.viewmodel.AddExpenseViewModel
-import com.techquantum.masjidkhata.theme.*
+import com.techquantum.masjidkhata.theme.RedFill
+import com.techquantum.masjidkhata.theme.White
+import com.techquantum.masjidkhata.utils.components.CreamScreenWrapper
+import com.techquantum.masjidkhata.utils.components.MasjidDatePicker
+import com.techquantum.masjidkhata.utils.components.MasjidOutlinedTextField
+import com.techquantum.masjidkhata.utils.components.MasjidPrimaryButton
+import com.techquantum.masjidkhata.utils.formatDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddExpenseScreen(
     navController: NavHostController,
-    viewModel: AddExpenseViewModel = viewModel()
+    viewModel: AddExpenseViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
-    val scrollState = rememberScrollState()
+    val state by viewModel.state.collectAsState()
+    var showDatePicker by remember { mutableStateOf(false) }
 
-    Scaffold(
+    LaunchedEffect(state.saveSuccess) {
+        if (state.saveSuccess) {
+            navController.popBackStack()
+        }
+    }
+
+    CreamScreenWrapper(
         topBar = {
             CenterAlignedTopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White,
-                    scrolledContainerColor = Color.Unspecified,
-                    navigationIconContentColor = Color.Unspecified,
-                    titleContentColor = Color.Unspecified,
-                    actionIconContentColor = Color.Unspecified
+                    containerColor = White
                 ),
                 title = {
                     Text(
-                        text = stringResource(id = R.string.title_add_expense),
-                        fontSize = 18.sp,
+                        text = stringResource(R.string.title_add_expense),
                         fontWeight = FontWeight.Bold,
-                        color = TextPrimary
+                        fontSize = 20.sp,
+                        color = RedFill
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = stringResource(id = R.string.btn_back),
-                            tint = TextPrimary
+                            contentDescription = null,
+                            tint = RedFill
                         )
                     }
                 },
                 actions = {
-                    IconButton(onClick = { /* Save action */ }) {
+                    IconButton(onClick = { viewModel.validateAndSave() }) {
                         Icon(
                             imageVector = Icons.Filled.Save,
-                            contentDescription = "Save",
+                            contentDescription = stringResource(R.string.btn_save_caps),
                             tint = RedFill
                         )
                     }
@@ -81,146 +81,106 @@ fun AddExpenseScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color.White)
                     .padding(16.dp)
-                    .navigationBarsPadding()
             ) {
-                Button(
-                    onClick = { navController.popBackStack() },
-                    colors = ButtonDefaults.buttonColors(containerColor = RedFill),
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(54.dp)
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.CheckCircle,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(id = R.string.btn_save_expense),
-                            color = Color.White,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
+                MasjidPrimaryButton(
+                    onClick = { viewModel.validateAndSave() },
+                    text = stringResource(R.string.btn_save_expense),
+                    icon = Icons.Outlined.CheckCircle,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !state.isSaving,
+                    containerColor = RedFill
+                )
             }
-        },
-        containerColor = Color.White
+        }
     ) { innerPadding ->
+        if (showDatePicker) {
+            MasjidDatePicker(
+                initialDateMillis = state.selectedDate,
+                onDateSelected = { viewModel.onDateChange(it) },
+                onDismiss = { showDatePicker = false }
+            )
+        }
+
         Column(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
-                .verticalScroll(scrollState)
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // 1. Category Selection
-            ExpenseCategorySelector(
-                categories = uiState.categories,
-                selectedCategory = uiState.selectedCategory,
-                onCategorySelected = { viewModel.selectCategory(it) }
+            MasjidOutlinedTextField(
+                value = state.category,
+                onValueChange = { viewModel.onCategoryChange(it) },
+                label = "Category",
+                error = state.categoryError,
+                focusedBorderColor = RedFill,
+                modifier = Modifier.fillMaxWidth()
             )
 
-            // 2. Amount Input
-            AmountInput(
-                amount = uiState.amount,
-                onAmountChange = { viewModel.updateAmount(it) }
-            )
-
-            // 3. Date Picker field
-            Column {
-                SectionLabel(text = stringResource(id = R.string.label_date))
-                OutlinedTextField(
-                    value = uiState.date,
-                    onValueChange = { viewModel.updateDate(it) },
-                    trailingIcon = {
-                        Icon(
-                            imageVector = Icons.Outlined.CalendarMonth,
-                            contentDescription = "Pick Date",
-                            tint = TextSecondary,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = RedFill,
-                        unfocusedBorderColor = BorderColor,
-                        focusedContainerColor = Color.White,
-                        unfocusedContainerColor = Color.White
-                    )
+            if (state.category == "Other") {
+                MasjidOutlinedTextField(
+                    value = state.customCategory,
+                    onValueChange = { viewModel.onCustomCategoryChange(it) },
+                    label = "Bataiye kaunsi category",
+                    focusedBorderColor = RedFill,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
 
-            // 4. Paid To
-            Column {
-                SectionLabel(text = stringResource(id = R.string.label_paid_to))
-                OutlinedTextField(
-                    value = uiState.paidTo,
-                    onValueChange = { viewModel.updatePaidTo(it) },
-                    placeholder = { Text(stringResource(id = R.string.hint_paid_to), color = TextHint) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = RedFill,
-                        unfocusedBorderColor = BorderColor,
-                        focusedContainerColor = Color.White,
-                        unfocusedContainerColor = Color.White
-                    )
-                )
-            }
-
-            // 5. Payment Mode Selection
-            PaymentModeSelector(
-                modes = uiState.paymentModes,
-                selectedMode = uiState.selectedPaymentMode,
-                onModeSelected = { viewModel.selectPaymentMode(it) }
+            MasjidOutlinedTextField(
+                value = state.amount,
+                onValueChange = { viewModel.onAmountChange(it) },
+                label = stringResource(R.string.label_expense_amount),
+                error = state.amountError,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                focusedBorderColor = RedFill,
+                modifier = Modifier.fillMaxWidth()
             )
 
-            // 6. Remarks / Note
-            Column {
-                SectionLabel(text = stringResource(id = R.string.label_note))
-                OutlinedTextField(
-                    value = uiState.description,
-                    onValueChange = { viewModel.updateDescription(it) },
-                    placeholder = { Text(stringResource(id = R.string.hint_note), color = TextHint) },
-                    singleLine = false,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(110.dp),
-                    shape = RoundedCornerShape(8.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = RedFill,
-                        unfocusedBorderColor = BorderColor,
-                        focusedContainerColor = Color.White,
-                        unfocusedContainerColor = Color.White
-                    )
-                )
-            }
+            MasjidOutlinedTextField(
+                value = formatDate(state.selectedDate),
+                onValueChange = { },
+                label = stringResource(R.string.label_date),
+                focusedBorderColor = RedFill,
+                modifier = Modifier.fillMaxWidth(),
+                trailingIcon = { Icon(Icons.Outlined.CalendarMonth, contentDescription = null) },
+                onClick = { showDatePicker = true }
+            )
 
-            // 7. Attachments
-            AttachmentUploadBox()
-            
-            Spacer(modifier = Modifier.height(20.dp))
+            MasjidOutlinedTextField(
+                value = state.paidTo,
+                onValueChange = { viewModel.onPaidToChange(it) },
+                label = stringResource(R.string.label_paid_to),
+                placeholder = stringResource(R.string.hint_paid_to),
+                error = state.paidToError,
+                focusedBorderColor = RedFill,
+                leadingIcon = { Icon(Icons.Outlined.Person, contentDescription = null) },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            MasjidOutlinedTextField(
+                value = state.paymentMode,
+                onValueChange = { viewModel.onPaymentModeChange(it) },
+                label = stringResource(R.string.label_payment_mode),
+                focusedBorderColor = RedFill,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            MasjidOutlinedTextField(
+                value = state.remarks,
+                onValueChange = { viewModel.onRemarksChange(it) },
+                label = stringResource(R.string.label_remarks),
+                placeholder = stringResource(R.string.hint_remarks),
+                singleLine = false,
+                focusedBorderColor = RedFill,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 100.dp)
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun AddExpenseScreenPreview() {
-    MasjidKhataTheme {
-        AddExpenseScreen(navController = rememberNavController())
     }
 }

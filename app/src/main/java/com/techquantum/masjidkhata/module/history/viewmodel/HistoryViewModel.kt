@@ -1,23 +1,45 @@
 package com.techquantum.masjidkhata.module.history.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.techquantum.masjidkhata.module.dashboard.states.UiTransactionItem
-import com.techquantum.masjidkhata.module.history.states.HistoryUiState
-import com.techquantum.masjidkhata.repository.transaction.TransactionRepository
-import com.techquantum.masjidkhata.utils.formatIndianAmount
+import androidx.navigation.toRoute
+import com.techquantum.masjidkhata.data.db.dao.ExpenseDao
+import com.techquantum.masjidkhata.data.db.dao.IncomeDao
+import com.techquantum.masjidkhata.module.history.model.TransactionItem
+import com.techquantum.masjidkhata.module.history.model.TransactionType
+import com.techquantum.masjidkhata.navigation.MasjidAppRoute
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class HistoryViewModel(
-    private val repository: TransactionRepository
+enum class FilterType { ALL, INCOME, EXPENSE }
+
+data class HistoryState(
+    val allTransactions: List<TransactionItem> = emptyList(),
+    val filteredTransactions: List<TransactionItem> = emptyList(),
+    val searchQuery: String = "",
+    val filterType: FilterType = FilterType.ALL,
+    val filterDateRange: Pair<Long, Long>? = null,
+    val isLoading: Boolean = true
+)
+
+@HiltViewModel
+class HistoryViewModel @Inject constructor(
+    private val incomeDao: IncomeDao,
+    private val expenseDao: ExpenseDao,
+    savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(HistoryUiState())
-    val uiState: StateFlow<HistoryUiState> = _uiState.asStateFlow()
+    private val mosqueId = savedStateHandle.toRoute<MasjidAppRoute.History>().mosqueId
+
+    private val _state = MutableStateFlow(HistoryState())
+    val state: StateFlow<HistoryState> = _state.asStateFlow()
 
     init {
         loadTransactions()
@@ -25,53 +47,81 @@ class HistoryViewModel(
 
     private fun loadTransactions() {
         viewModelScope.launch {
-            repository.getAllTransactions().collect { list ->
-                val uiList: List<UiTransactionItem> = list.map { domainModel ->
-                    UiTransactionItem(
-                        id = domainModel.id,
-                        titleResId = domainModel.titleResId,
-                        date = domainModel.dateText, // FIXED: Maps domain dateText property accurately
-                        formattedAmount = "₹${formatIndianAmount(domainModel.amount)}",
-                        isIncome = domainModel.isIncome,
-                        iconType = domainModel.iconType,
-                        categoryResId = domainModel.categoryResId
+            combine(
+                incomeDao.getIncomeByMosque(mosqueId),
+                expenseDao.getExpenseByMosque(mosqueId)
+            ) { incomes, expenses ->
+                val incomeItems = incomes.map {
+                    TransactionItem(
+                        id = it.id,
+                        type = TransactionType.INCOME,
+                        category = it.category,
+                        name = it.donorName,
+                        amount = it.amount,
+                        dateMs = it.dateTime,
+                        paymentMode = it.paymentMode,
+                        remarks = it.remarks
                     )
                 }
-                // FIXED: Explicit type declarations handle grouping safely
-                val grouped: Map<String, List<UiTransactionItem>> = uiList.groupBy { it.date }
-                _uiState.update { it.copy(groupedTransactions = grouped) }
+                val expenseItems = expenses.map {
+                    TransactionItem(
+                        id = it.id,
+                        type = TransactionType.EXPENSE,
+                        category = it.category,
+                        name = it.paidTo,
+                        amount = it.amount,
+                        dateMs = it.date,
+                        paymentMode = it.paymentMode,
+                        remarks = it.remarks
+                    )
+                }
+                (incomeItems + expenseItems).sortedByDescending { it.dateMs }
+            }.collect { transactions ->
+                _state.update { 
+                    it.copy(
+                        allTransactions = transactions,
+                        isLoading = false
+                    )
+                }
+                applyFilters()
             }
         }
     }
 
-    fun updateSearchQuery(query: String) {
-        _uiState.update { it.copy(searchQuery = query) }
+    fun onSearchQueryChange(query: String) {
+        _state.update { it.copy(searchQuery = query) }
+        applyFilters()
     }
 
-    fun selectFilter(filter: String) {
-        _uiState.update { it.copy(activeFilter = filter) }
+    fun onFilterTypeChange(type: FilterType) {
+        _state.update { it.copy(filterType = type) }
+        applyFilters()
     }
 
-    fun toggleTransactionSelection(id: String) {
-        _uiState.update { state ->
-            val updated = state.selectedTransactionIds.toMutableSet()
-            if (updated.contains(id)) updated.remove(id) else updated.add(id)
-            state.copy(
-                selectedTransactionIds = updated,
-                isSelectMode = updated.isNotEmpty()
-            )
+    fun onDateRangeChange(range: Pair<Long, Long>?) {
+        _state.update { it.copy(filterDateRange = range) }
+        applyFilters()
+    }
+
+    private fun applyFilters() {
+        val currentState = _state.value
+        val filtered = currentState.allTransactions.filter { item ->
+            val matchesSearch = item.name.contains(currentState.searchQuery, ignoreCase = true) ||
+                    item.category.contains(currentState.searchQuery, ignoreCase = true) ||
+                    item.remarks.contains(currentState.searchQuery, ignoreCase = true)
+            
+            val matchesType = when (currentState.filterType) {
+                FilterType.ALL -> true
+                FilterType.INCOME -> item.type == TransactionType.INCOME
+                FilterType.EXPENSE -> item.type == TransactionType.EXPENSE
+            }
+            
+            val matchesDate = currentState.filterDateRange?.let { range ->
+                item.dateMs in range.first..range.second
+            } ?: true
+            
+            matchesSearch && matchesType && matchesDate
         }
-    }
-
-    fun clearSelection() {
-        _uiState.update { it.copy(selectedTransactionIds = emptySet(), isSelectMode = false) }
-    }
-
-    fun deleteSelected() {
-        viewModelScope.launch {
-            repository.deleteTransactions(_uiState.value.selectedTransactionIds)
-            clearSelection()
-            loadTransactions()
-        }
+        _state.update { it.copy(filteredTransactions = filtered) }
     }
 }

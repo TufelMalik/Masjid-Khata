@@ -2,78 +2,69 @@ package com.techquantum.masjidkhata.module.settings.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.DeleteForever
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Mosque
-import androidx.compose.material.icons.outlined.Password
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import com.techquantum.masjidkhata.R
 import com.techquantum.masjidkhata.module.settings.viewmodel.SettingsViewModel
 import com.techquantum.masjidkhata.navigation.MasjidAppRoute
-import com.techquantum.masjidkhata.theme.BgCream
-import com.techquantum.masjidkhata.theme.PrimaryContainer
-import com.techquantum.masjidkhata.theme.PrimaryGreen
-import com.techquantum.masjidkhata.theme.RedFill
-import com.techquantum.masjidkhata.theme.TextSecondary
+import com.techquantum.masjidkhata.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     navController: NavHostController,
-    viewModel: SettingsViewModel = viewModel()
+    viewModel: SettingsViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val state by viewModel.state.collectAsState()
+    var showDeleteDialog by remember { mutableStateOf(false) }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text(stringResource(R.string.dialog_delete_title)) },
+            text = { Text(stringResource(R.string.dialog_delete_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    // Logic to delete mosque data would need mosqueId
+                    // Assuming for now it clears based on what's available
+                    // Or we could pass the ID to clearAllData
+                    showDeleteDialog = false
+                }) {
+                    Text(stringResource(R.string.dialog_btn_delete_confirm), color = Color.Red)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) {
+                    Text(stringResource(R.string.dialog_btn_delete_cancel))
+                }
+            }
+        )
+    }
 
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White,
-                    scrolledContainerColor = Color.Unspecified,
-                    navigationIconContentColor = Color.Unspecified,
-                    titleContentColor = Color.Unspecified,
-                    actionIconContentColor = Color.Unspecified
+                    containerColor = White
                 ),
                 title = {
                     Text(
-                        "Settings / Idaraat",
+                        stringResource(R.string.title_settings),
                         fontWeight = FontWeight.Bold,
                         color = PrimaryGreen
                     )
@@ -95,81 +86,54 @@ fun SettingsScreen(
             contentPadding = PaddingValues(vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            // Mosque Profile Row Block
-            item { SettingHeader("Mosque Info") }
+            item { SettingHeader(stringResource(R.string.header_security)) }
             item {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color.White)
-                        .clickable { navController.navigate(MasjidAppRoute.MosqueSetup) }
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .background(PrimaryContainer),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Outlined.Mosque, null, tint = Color.White)
-                    }
-                    Spacer(Modifier.width(16.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(uiState.mosqueName, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                        Text(uiState.mosqueAddress, color = TextSecondary, fontSize = 14.sp)
-                    }
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = null,
-                        tint = TextSecondary
-                    )
-                }
-            }
-
-            // Security Setting Row Cards[cite: 1]
-            item { SettingHeader("Security") }
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Color.White)
+                        .background(White)
                         .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(Icons.Outlined.Lock, null, tint = TextSecondary)
                     Spacer(Modifier.width(16.dp))
-                    Text("App Lock", Modifier.weight(1f), fontSize = 16.sp)
+                    Text(stringResource(R.string.label_app_lock), Modifier.weight(1f), fontSize = 16.sp)
                     Switch(
-                        checked = uiState.isAppLockEnabled,
-                        onCheckedChange = { viewModel.toggleAppLock(it) },
+                        checked = state.isPinEnabled,
+                        onCheckedChange = { 
+                            if (it && !state.isPinEnabled) {
+                                navController.navigate(MasjidAppRoute.CreatePin)
+                            } else {
+                                viewModel.togglePin(it)
+                            }
+                        },
                         colors = SwitchDefaults.colors(checkedTrackColor = PrimaryGreen)
                     )
                 }
             }
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Color.White)
-                        .clickable { navController.navigate(MasjidAppRoute.ChangePin) }
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Outlined.Password, null, tint = TextSecondary)
-                    Spacer(Modifier.width(16.dp))
-                    Text("Change PIN", fontSize = 16.sp)
+            if (state.isPinEnabled) {
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(White)
+                            .clickable { navController.navigate(MasjidAppRoute.ChangePin) }
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Outlined.Password, null, tint = TextSecondary)
+                        Spacer(Modifier.width(16.dp))
+                        Text(stringResource(R.string.label_change_pin), fontSize = 16.sp)
+                    }
                 }
             }
 
-            // Backup Controls Area Layout
-            item { SettingHeader("Backup & Restore") }
+            item { SettingHeader(stringResource(R.string.header_backup_restore)) }
             item {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color.White)
+                        .background(White)
                         .clickable { navController.navigate(MasjidAppRoute.BackupRestore) }
                         .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -177,27 +141,26 @@ fun SettingsScreen(
                     Icon(Icons.Outlined.Download, null, tint = TextSecondary)
                     Spacer(Modifier.width(16.dp))
                     Column {
-                        Text("Local Backup", fontSize = 16.sp)
-                        Text(uiState.lastBackupText, fontSize = 12.sp, color = TextSecondary)
+                        Text(stringResource(R.string.label_local_backup), fontSize = 16.sp)
+                        Text("Data mahfooz rakhein", fontSize = 12.sp, color = TextSecondary)
                     }
                 }
             }
 
-            // Danger Section Elements
-            item { SettingHeader("Danger Zone", isDanger = true) }
+            item { SettingHeader(stringResource(R.string.header_danger_zone), isDanger = true) }
             item {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color.White)
-                        .clickable {}
+                        .background(White)
+                        .clickable { showDeleteDialog = true }
                         .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(Icons.Outlined.DeleteForever, null, tint = RedFill)
                     Spacer(Modifier.width(16.dp))
                     Text(
-                        "Sab Data Mitayen",
+                        stringResource(R.string.btn_delete_all_data),
                         color = RedFill,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 16.sp

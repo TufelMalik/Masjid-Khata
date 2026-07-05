@@ -6,24 +6,43 @@ import kotlinx.serialization.Serializable
 sealed class MasjidAppRoute {
     @Serializable
     data object Splash : MasjidAppRoute()
+    
     @Serializable
-    data object Home  : MasjidAppRoute()
+    data object EmptyDashboard : MasjidAppRoute()
+    
     @Serializable
-    data object History  : MasjidAppRoute()
+    data class MosqueSetup(val mosqueId: Int? = null) : MasjidAppRoute()
+    
     @Serializable
-    data object Reports  : MasjidAppRoute()
+    data object CreatePin : MasjidAppRoute()
+    
     @Serializable
-    data object Settings  : MasjidAppRoute()
+    data object PinEntry : MasjidAppRoute()
+    
     @Serializable
-    data object AddIncome  : MasjidAppRoute()
+    data object MasjidList : MasjidAppRoute()
+    
     @Serializable
-    data object AddExpense  : MasjidAppRoute()
+    data class Dashboard(val mosqueId: Int) : MasjidAppRoute()
+    
     @Serializable
-    data object MosqueSetup  : MasjidAppRoute()
+    data class AddIncome(val mosqueId: Int) : MasjidAppRoute()
+    
     @Serializable
-    data object BackupRestore  : MasjidAppRoute()
+    data class AddExpense(val mosqueId: Int) : MasjidAppRoute()
+    
     @Serializable
-    data object ChangePin  : MasjidAppRoute()
+    data class History(val mosqueId: Int) : MasjidAppRoute()
+    
     @Serializable
-    data object PinEntry  : MasjidAppRoute()
+    data class Reports(val mosqueId: Int) : MasjidAppRoute()
+    
+    @Serializable
+    data object Settings : MasjidAppRoute()
+    
+    @Serializable
+    data object BackupRestore : MasjidAppRoute()
+    
+    @Serializable
+    data object ChangePin : MasjidAppRoute()
 }

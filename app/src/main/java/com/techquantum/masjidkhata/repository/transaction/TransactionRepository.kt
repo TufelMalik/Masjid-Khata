@@ -1,6 +1,6 @@
 package com.techquantum.masjidkhata.repository.transaction
 
-import com.techquantum.masjidkhata.model.data.Transaction
+import com.techquantum.masjidkhata.model.transaction.Transaction
 import kotlinx.coroutines.flow.Flow
 
 interface TransactionRepository {

@@ -13,14 +13,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.techquantum.masjidkhata.theme.BorderColor
+import com.techquantum.masjidkhata.theme.PinFieldBg
 import com.techquantum.masjidkhata.theme.PrimaryGreen
+import com.techquantum.masjidkhata.theme.RedFill
 import com.techquantum.masjidkhata.theme.TextPrimary
 import com.techquantum.masjidkhata.theme.TextSecondary
 
@@ -31,6 +32,7 @@ fun PinInputField(
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    error: String? = null,
     imeAction: ImeAction = ImeAction.Done,
     keyboardActions: KeyboardActions = KeyboardActions.Default
 ) {
@@ -39,7 +41,7 @@ fun PinInputField(
             text = label,
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
-            color = PrimaryGreen
+            color = if (error != null) RedFill else PrimaryGreen
         )
 
         BasicTextField(
@@ -66,8 +68,12 @@ fun PinInputField(
                                 .weight(1f)
                                 .height(44.dp)
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(Color(0xFFF7F9F7))
-                                .border(1.dp, BorderColor, RoundedCornerShape(8.dp)),
+                                .background(PinFieldBg)
+                                .border(
+                                    width = 1.dp,
+                                    color = if (error != null) RedFill else BorderColor,
+                                    shape = RoundedCornerShape(8.dp)
+                                ),
                             contentAlignment = Alignment.Center
                         ) {
                             if (char.isNotEmpty()) {
@@ -84,9 +90,15 @@ fun PinInputField(
             }
         )
 
-        subtitle?.let {
+        if (error != null) {
             Text(
-                text = it,
+                text = error,
+                fontSize = 12.sp,
+                color = RedFill
+            )
+        } else if (subtitle != null) {
+            Text(
+                text = subtitle,
                 fontSize = 13.sp,
                 color = TextSecondary
             )

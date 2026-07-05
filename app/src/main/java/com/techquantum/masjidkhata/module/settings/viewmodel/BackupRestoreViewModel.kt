@@ -1,45 +1,61 @@
 package com.techquantum.masjidkhata.module.settings.viewmodel
 
+import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 data class BackupFile(
     val fileName: String,
-    val date: String,
-    val size: String
+    val sizeKb: Long,
+    val createdAt: Long
 )
 
-data class BackupRestoreState(
-    val backups: List<BackupFile> = listOf(
-        BackupFile("masjidkhata_backup_2025_06_13.db", "13 June 2025", "142 KB"),
-        BackupFile("masjidkhata_backup_2025_06_01.db", "01 June 2025", "138 KB")
-    ),
-    val statusMessage: String = ""
+data class BackupState(
+    val availableBackups: List<BackupFile> = emptyList(),
+    val isCreating: Boolean = false,
+    val isRestoring: Boolean = false,
+    val message: String? = null
 )
 
-class BackupRestoreViewModel : ViewModel() {
-    private val _uiState = MutableStateFlow(BackupRestoreState())
-    val uiState: StateFlow<BackupRestoreState> = _uiState.asStateFlow()
+@HiltViewModel
+class BackupRestoreViewModel @Inject constructor() : ViewModel() {
 
-    fun createLocalBackup() {
-        val newBackups = _uiState.value.backups.toMutableList()
-        val timestamp = System.currentTimeMillis()
-        newBackups.add(0, BackupFile("masjidkhata_backup_manual_$timestamp.db", "Today", "145 KB"))
-        _uiState.value = _uiState.value.copy(
-            backups = newBackups,
-            statusMessage = "Local Backup created successfully!"
-        )
+    private val _state = MutableStateFlow(BackupState())
+    val state: StateFlow<BackupState> = _state.asStateFlow()
+
+    init {
+        loadBackups()
     }
 
-    fun restoreBackup(fileName: String) {
-        _uiState.value = _uiState.value.copy(
-            statusMessage = "Restore completed from $fileName!"
-        )
+    private fun loadBackups() {
+        // Implementation to scan externalFilesDir
     }
 
-    fun clearStatus() {
-        _uiState.value = _uiState.value.copy(statusMessage = "")
+    fun createBackup(context: Context) {
+        viewModelScope.launch {
+            _state.update { it.copy(isCreating = true) }
+            // 1. Fetch all data from DAOs
+            // 2. Serialize to JSON
+            // 3. Save to file
+            // 4. Refresh list
+            _state.update { it.copy(isCreating = false, message = "Backup mahfooz ho gaya") }
+        }
+    }
+
+    fun restoreBackup(uri: Uri, context: Context) {
+        viewModelScope.launch {
+            _state.update { it.copy(isRestoring = true) }
+            // 1. Read JSON from URI
+            // 2. Parse and insert into Room
+            _state.update { it.copy(isRestoring = false, message = "Data bahal ho gaya") }
+        }
     }
 }

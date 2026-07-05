@@ -1,8 +1,8 @@
 package com.techquantum.masjidkhata.module.dashboard.mapper
 
-import com.techquantum.masjidkhata.model.data.DashboardOverview
+import com.techquantum.masjidkhata.model.dashboard.DashboardOverview
+import com.techquantum.masjidkhata.model.dashboard.UiTransactionItem
 import com.techquantum.masjidkhata.module.dashboard.states.DashboardUiState
-import com.techquantum.masjidkhata.module.dashboard.states.UiTransactionItem
 import com.techquantum.masjidkhata.utils.formatIndianAmount
 
 object DashboardUiMapper {

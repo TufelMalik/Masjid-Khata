@@ -15,49 +15,30 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.rememberNavController
+import com.techquantum.masjidkhata.R
+import com.techquantum.masjidkhata.module.settings.viewmodel.PinEntryViewModel
 import com.techquantum.masjidkhata.navigation.MasjidAppRoute
 import com.techquantum.masjidkhata.theme.*
-import com.techquantum.masjidkhata.utils.PreferenceManager
 
 @Composable
 fun PinEntryScreen(
-    navController: NavHostController
+    navController: NavHostController,
+    viewModel: PinEntryViewModel = hiltViewModel()
 ) {
-    var enteredPin by remember { mutableStateOf("") }
-    var errorMessage by remember { mutableStateOf("") }
-    val context = LocalContext.current
-    val preferenceManager = remember { PreferenceManager(context) }
+    val state by viewModel.state.collectAsState()
 
-    val handleDigitClick: (String) -> Unit = { digit ->
-        if (enteredPin.length < 4) {
-            enteredPin += digit
-            errorMessage = ""
-            if (enteredPin.length == 4) {
-                val savedPin = preferenceManager.securityPin ?: "1234"
-                if (enteredPin == savedPin) {
-                    navController.navigate(MasjidAppRoute.Home) {
-                        popUpTo(0) { inclusive = true }
-                    }
-                } else {
-                    errorMessage = "Galat PIN! Dubara koshish karein."
-                    enteredPin = ""
-                }
+    LaunchedEffect(state.isValidated) {
+        if (state.isValidated) {
+            navController.navigate(MasjidAppRoute.MasjidList) {
+                popUpTo(MasjidAppRoute.PinEntry) { inclusive = true }
             }
-        }
-    }
-
-    val handleBackspaceClick: () -> Unit = {
-        if (enteredPin.isNotEmpty()) {
-            enteredPin = enteredPin.dropLast(1)
-            errorMessage = ""
         }
     }
 
@@ -75,7 +56,6 @@ fun PinEntryScreen(
         ) {
             Spacer(modifier = Modifier.height(60.dp))
 
-            // Upper portion: Icon + Heading + Dots
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -96,7 +76,7 @@ fun PinEntryScreen(
                 }
 
                 Text(
-                    text = "Suraksha PIN Darj Karein",
+                    text = stringResource(R.string.title_pin_entry),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = PrimaryGreen,
@@ -104,7 +84,7 @@ fun PinEntryScreen(
                 )
 
                 Text(
-                    text = "App kholne ke liye apna security PIN enter karein",
+                    text = stringResource(R.string.desc_pin_entry),
                     fontSize = 13.sp,
                     color = TextSecondary,
                     textAlign = TextAlign.Center,
@@ -113,13 +93,12 @@ fun PinEntryScreen(
 
                 Spacer(modifier = Modifier.height(40.dp))
 
-                // Dots indicator
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     for (i in 0 until 4) {
-                        val isFilled = i < enteredPin.length
+                        val isFilled = i < state.enteredPin.length
                         Box(
                             modifier = Modifier
                                 .size(30.dp)
@@ -134,9 +113,9 @@ fun PinEntryScreen(
                     }
                 }
 
-                if (errorMessage.isNotEmpty()) {
+                state.error?.let {
                     Text(
-                        text = errorMessage,
+                        text = it,
                         color = RedFill,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Medium,
@@ -147,7 +126,6 @@ fun PinEntryScreen(
 
             Spacer(modifier = Modifier.weight(1f))
 
-            // Keypad Grid (3x4)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -176,7 +154,7 @@ fun PinEntryScreen(
                                     modifier = Modifier
                                         .size(72.dp)
                                         .clip(CircleShape)
-                                        .clickable { handleBackspaceClick() },
+                                        .clickable { viewModel.onBackspace() },
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
@@ -193,7 +171,7 @@ fun PinEntryScreen(
                                         .clip(CircleShape)
                                         .background(BgWhite)
                                         .border(1.dp, BorderColor, CircleShape)
-                                        .clickable { handleDigitClick(item) },
+                                        .clickable { viewModel.onDigitEntered(item.toInt()) },
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
@@ -210,10 +188,4 @@ fun PinEntryScreen(
             }
         }
     }
-}
-
-@Preview(showBackground = true, backgroundColor = 0xFFF5F0E8)
-@Composable
-fun PinEntryScreenPreview() {
-    PinEntryScreen(navController = rememberNavController())
 }

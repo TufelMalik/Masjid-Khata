@@ -1,6 +1,7 @@
 package com.techquantum.masjidkhata.module.reports.states
 
 import androidx.compose.runtime.Immutable
+import com.techquantum.masjidkhata.model.reports.ReportPreset
 
 @Immutable
 data class ReportsUiState(
@@ -12,9 +13,4 @@ data class ReportsUiState(
     val totalExpense: Double = 42300.0,
     val netBalance: Double = 82200.0,
     val presets: List<ReportPreset> = emptyList()
-)
-
-data class ReportPreset(
-    val name: String,
-    val iconName: String
 )

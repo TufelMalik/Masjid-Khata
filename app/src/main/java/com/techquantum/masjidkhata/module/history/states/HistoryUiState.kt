@@ -1,7 +1,7 @@
 package com.techquantum.masjidkhata.module.history.states
 
 import androidx.compose.runtime.Immutable
-import com.techquantum.masjidkhata.module.dashboard.states.UiTransactionItem
+import com.techquantum.masjidkhata.model.dashboard.UiTransactionItem
 
 @Immutable
 data class HistoryUiState(

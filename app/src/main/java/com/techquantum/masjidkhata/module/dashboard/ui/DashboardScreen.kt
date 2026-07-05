@@ -13,49 +13,41 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.toRoute
 import com.techquantum.masjidkhata.R
 import com.techquantum.masjidkhata.module.dashboard.components.DashboardContentGrid
-import com.techquantum.masjidkhata.module.dashboard.states.DashboardUiEvent
-import com.techquantum.masjidkhata.module.dashboard.states.DashboardUiState
+import com.techquantum.masjidkhata.module.dashboard.viewmodel.DashboardUiEvent
 import com.techquantum.masjidkhata.module.dashboard.viewmodel.DashboardViewModel
 import com.techquantum.masjidkhata.navigation.MasjidAppRoute
-import com.techquantum.masjidkhata.repository.dashboard.DashboardRepositoryImpl
 import com.techquantum.masjidkhata.theme.PrimaryGreen
-import com.techquantum.masjidkhata.theme.RedFill
 import com.techquantum.masjidkhata.theme.TextSecondary
+import com.techquantum.masjidkhata.theme.White
 import com.techquantum.masjidkhata.utils.components.CreamScreenWrapper
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
     navController: NavHostController,
-    viewModel: DashboardViewModel = viewModel(
-        factory = object : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return DashboardViewModel(DashboardRepositoryImpl()) as T
-            }
-        },
-    )
+    viewModel: DashboardViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val state by viewModel.state.collectAsState()
+    val route = navController.currentBackStackEntry?.toRoute<MasjidAppRoute.Dashboard>()
+    val mosqueId = route?.mosqueId ?: -1
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
             when (event) {
                 DashboardUiEvent.NavigateToSettings -> navController.navigate(MasjidAppRoute.Settings)
-                DashboardUiEvent.NavigateToHistory -> navController.navigate(MasjidAppRoute.History)
-                DashboardUiEvent.NavigateToAddIncome -> navController.navigate(MasjidAppRoute.AddIncome)
-                DashboardUiEvent.NavigateToAddExpense -> navController.navigate(MasjidAppRoute.AddExpense)
+                DashboardUiEvent.NavigateToHistory -> navController.navigate(MasjidAppRoute.History(mosqueId))
+                DashboardUiEvent.NavigateToAddIncome -> navController.navigate(MasjidAppRoute.AddIncome(mosqueId))
+                DashboardUiEvent.NavigateToAddExpense -> navController.navigate(MasjidAppRoute.AddExpense(mosqueId))
+                DashboardUiEvent.NavigateToReports -> navController.navigate(MasjidAppRoute.Reports(mosqueId))
             }
         }
     }
@@ -64,11 +56,7 @@ fun DashboardScreen(
         topBar = {
             CenterAlignedTopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White,
-                    scrolledContainerColor = Color.Unspecified,
-                    navigationIconContentColor = Color.Unspecified,
-                    titleContentColor = Color.Unspecified,
-                    actionIconContentColor = Color.Unspecified
+                    containerColor = White
                 ),
                 title = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -79,7 +67,7 @@ fun DashboardScreen(
                             color = PrimaryGreen
                         )
                         Text(
-                            text = stringResource(id = R.string.label_mosque_name_default),
+                            text = state.mosqueName,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
                             color = TextSecondary
@@ -99,26 +87,17 @@ fun DashboardScreen(
             )
         }
     ) { innerPadding ->
-        when (val state = uiState) {
-            is DashboardUiState.Loading -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = PrimaryGreen)
-                }
+        if (state.isLoading) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = PrimaryGreen)
             }
-
-            is DashboardUiState.Error -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(text = state.message, color = RedFill)
-                }
-            }
-
-            is DashboardUiState.Success -> {
-                DashboardContentGrid(
-                    paddingValues = innerPadding,
-                    state = state,
-                    viewModel = viewModel
-                )
-            }
+        } else {
+            DashboardContentGrid(
+                paddingValues = innerPadding,
+                state = state,
+                viewModel = viewModel,
+                navController = navController
+            )
         }
     }
 }

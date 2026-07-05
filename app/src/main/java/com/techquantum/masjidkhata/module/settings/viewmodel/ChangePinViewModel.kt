@@ -1,54 +1,72 @@
 package com.techquantum.masjidkhata.module.settings.viewmodel
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.techquantum.masjidkhata.data.preferences.AppPreferences
+import com.techquantum.masjidkhata.data.preferences.hashPin
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 data class ChangePinState(
-    val currentPin: String = "",
+    val oldPin: String = "",
     val newPin: String = "",
     val confirmPin: String = "",
-    val errorMessage: String = "",
-    val success: Boolean = false
+    val oldPinError: String? = null,
+    val newPinError: String? = null,
+    val confirmPinError: String? = null,
+    val isSaving: Boolean = false,
+    val saveSuccess: Boolean = false
 )
 
-class ChangePinViewModel : ViewModel() {
-    private val _uiState = MutableStateFlow(ChangePinState())
-    val uiState: StateFlow<ChangePinState> = _uiState.asStateFlow()
+@HiltViewModel
+class ChangePinViewModel @Inject constructor(
+    private val appPreferences: AppPreferences
+) : ViewModel() {
 
-    fun updateCurrentPin(pin: String) {
-        if (pin.length <= 4 && pin.all { it.isDigit() }) {
-            _uiState.value = _uiState.value.copy(currentPin = pin, errorMessage = "")
-        }
-    }
+    private val _state = MutableStateFlow(ChangePinState())
+    val state: StateFlow<ChangePinState> = _state.asStateFlow()
 
-    fun updateNewPin(pin: String) {
-        if (pin.length <= 4 && pin.all { it.isDigit() }) {
-            _uiState.value = _uiState.value.copy(newPin = pin, errorMessage = "")
-        }
-    }
+    fun onOldPinChange(value: String) = _state.update { it.copy(oldPin = value, oldPinError = null) }
+    fun onNewPinChange(value: String) = _state.update { it.copy(newPin = value, newPinError = null) }
+    fun onConfirmPinChange(value: String) = _state.update { it.copy(confirmPin = value, confirmPinError = null) }
 
-    fun updateConfirmPin(pin: String) {
-        if (pin.length <= 4 && pin.all { it.isDigit() }) {
-            _uiState.value = _uiState.value.copy(confirmPin = pin, errorMessage = "")
-        }
-    }
+    fun validateAndSave() {
+        val currentState = _state.value
+        var hasError = false
 
-    fun submitPinChange() {
-        val state = _uiState.value
-        if (state.currentPin.length < 4 || state.newPin.length < 4 || state.confirmPin.length < 4) {
-            _uiState.value = _uiState.value.copy(errorMessage = "PIN must be 4 digits.")
-            return
-        }
-        if (state.newPin != state.confirmPin) {
-            _uiState.value = _uiState.value.copy(errorMessage = "New PIN and Confirm PIN must match.")
-            return
-        }
-        _uiState.value = _uiState.value.copy(success = true)
-    }
+        viewModelScope.launch {
+            val storedHash = appPreferences.getPinHash()
+            if (hashPin(currentState.oldPin) != storedHash) {
+                _state.update { it.copy(oldPinError = "Purana PIN galat hai") }
+                hasError = true
+            }
 
-    fun resetState() {
-        _uiState.value = ChangePinState()
+            if (currentState.newPin.length != 4) {
+                _state.update { it.copy(newPinError = "PIN 4 digit ka hona chahiye") }
+                hasError = true
+            }
+
+            if (currentState.newPin != currentState.confirmPin) {
+                _state.update { it.copy(confirmPinError = "Naya PIN match nahi kiya") }
+                hasError = true
+            }
+
+            if (currentState.newPin == currentState.oldPin) {
+                _state.update { it.copy(newPinError = "Naya PIN purane se alag hona chahiye") }
+                hasError = true
+            }
+
+            if (hasError) return@launch
+
+            _state.update { it.copy(isSaving = true) }
+            val newHash = hashPin(currentState.newPin)
+            appPreferences.savePinHash(newHash)
+            _state.update { it.copy(isSaving = false, saveSuccess = true) }
+        }
     }
 }

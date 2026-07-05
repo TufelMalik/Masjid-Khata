@@ -23,6 +23,8 @@ import com.techquantum.masjidkhata.utils.components.StitchOutlinedTextField
 fun DateSelectionCard(
     fromDate: String,
     toDate: String,
+    onFromDateClick: () -> Unit,
+    onToDateClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -44,14 +46,16 @@ fun DateSelectionCard(
                     onValueChange = {},
                     label = stringResource(R.string.label_kabse),
                     leadingIcon = { Icon(Icons.Outlined.CalendarMonth, null) },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    onClick = onFromDateClick
                 )
                 StitchOutlinedTextField(
                     value = toDate,
                     onValueChange = {},
                     label = stringResource(R.string.label_kabtak),
                     leadingIcon = { Icon(Icons.Outlined.CalendarMonth, null) },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    onClick = onToDateClick
                 )
             }
         }

@@ -1,8 +1,8 @@
 package com.techquantum.masjidkhata.repository.transaction
 
 import com.techquantum.masjidkhata.R
-import com.techquantum.masjidkhata.model.data.IconType
-import com.techquantum.masjidkhata.model.data.Transaction
+import com.techquantum.masjidkhata.model.transaction.IconType
+import com.techquantum.masjidkhata.model.transaction.Transaction
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 

@@ -20,11 +20,12 @@ fun MasjidPrimaryButton(
     text: String,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    containerColor: Color = PrimaryGreen
 ) {
     Button(
         onClick = onClick,
-        colors = ButtonDefaults.buttonColors(containerColor = PrimaryGreen),
+        colors = ButtonDefaults.buttonColors(containerColor = containerColor),
         shape = RoundedCornerShape(10.dp),
         enabled = enabled,
         modifier = modifier.height(52.dp)
@@ -104,7 +105,6 @@ fun MasjidDangerButton(
     enabled: Boolean = true
 ) {
     val dangerRed = Color(0xFFBA1A1A)
-    val dangerLight = Color(0xFFFFDAD6)
 
     if (isOutlined) {
         MasjidOutlinedButton(
