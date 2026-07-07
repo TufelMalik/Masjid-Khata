@@ -10,17 +10,16 @@ object DashboardUiMapper {
         return DashboardUiState.Success(
             mosqueName = domain.mosqueName,
             selectedMonth = domain.selectedMonth,
-            totalBalance = "₹ ${formatIndianAmount(domain.totalBalance)}",
-            totalIncome = "₹ ${formatIndianAmount(domain.totalIncome)}",
-            totalExpense = "₹ ${formatIndianAmount(domain.totalExpense)}",
+            totalBalance = formatIndianAmount(domain.totalBalance),
+            totalIncome = formatIndianAmount(domain.totalIncome),
+            totalExpense = formatIndianAmount(domain.totalExpense),
             balanceTrend = domain.balanceTrendText,
-            pendingSalariesCount = domain.pendingSalariesCount,
             recentTransactions = domain.recentTransactions.map {
                 UiTransactionItem(
                     id = it.id,
                     titleResId = it.titleResId,
                     date = it.dateText,
-                    formattedAmount = "${if (it.isIncome) "+ " else "- "}₹ ${formatIndianAmount(it.amount)}",
+                    formattedAmount = "${if (it.isIncome) "+ " else "- "}${formatIndianAmount(it.amount)}",
                     isIncome = it.isIncome,
                     iconType = it.iconType,
                     categoryResId = it.categoryResId

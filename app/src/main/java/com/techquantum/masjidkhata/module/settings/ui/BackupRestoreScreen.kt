@@ -64,6 +64,7 @@ fun BackupRestoreScreen(
                 }
             )
         },
+        contentWindowInsets = WindowInsets(0.dp),
         containerColor = BgCream
     ) { innerPadding ->
         LazyVerticalGrid(

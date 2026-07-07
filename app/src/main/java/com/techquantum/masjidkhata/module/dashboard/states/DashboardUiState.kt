@@ -13,7 +13,6 @@ sealed interface DashboardUiState {
         val totalIncome: String,
         val totalExpense: String,
         val balanceTrend: String,
-        val pendingSalariesCount: Int,
         val recentTransactions: List<UiTransactionItem>
     ) : DashboardUiState
     data class Error(val message: String) : DashboardUiState

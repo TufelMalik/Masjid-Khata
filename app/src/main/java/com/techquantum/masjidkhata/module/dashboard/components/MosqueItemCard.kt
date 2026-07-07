@@ -2,7 +2,6 @@ package com.techquantum.masjidkhata.module.dashboard.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -35,19 +34,19 @@ fun MosqueItemCard(
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Masjid Hatayein?") },
-            text = { Text("${mosque.name} ko hatane se uska saara data (aamdan aur kharch) hamesha ke liye khatam ho jayega. Kya aap yakeenan ise hatana chahte hain?") },
+            title = { Text(stringResource(id = R.string.dialog_delete_mosque_title)) },
+            text = { Text(stringResource(id = R.string.dialog_delete_mosque_message, mosque.name)) },
             confirmButton = {
                 TextButton(onClick = {
                     onDeleteClick(mosque)
                     showDeleteDialog = false
                 }) {
-                    Text("Haan, Hatayein", color = Color.Red)
+                    Text(stringResource(id = R.string.btn_confirm_delete), color = Color.Red)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) {
-                    Text("Nahi")
+                    Text(stringResource(id = R.string.btn_cancel))
                 }
             }
         )

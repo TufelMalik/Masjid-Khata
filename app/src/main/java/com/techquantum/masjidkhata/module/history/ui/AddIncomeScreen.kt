@@ -1,11 +1,14 @@
 package com.techquantum.masjidkhata.module.history.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.ArrowDropUp
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -26,7 +29,7 @@ import com.techquantum.masjidkhata.utils.components.CreamScreenWrapper
 import com.techquantum.masjidkhata.utils.components.MasjidDatePicker
 import com.techquantum.masjidkhata.utils.components.MasjidOutlinedTextField
 import com.techquantum.masjidkhata.utils.components.MasjidPrimaryButton
-import com.techquantum.masjidkhata.utils.formatDateTime
+import com.techquantum.masjidkhata.utils.formatDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,6 +39,8 @@ fun AddIncomeScreen(
 ) {
     val state by viewModel.state.collectAsState()
     var showDatePicker by remember { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf(false) }
+    val categories = listOf("Chanda", "Lillah", "Zakat", "Sadaqah", "Fitra", "Other")
 
     LaunchedEffect(state.saveSuccess) {
         if (state.saveSuccess) {
@@ -76,21 +81,6 @@ fun AddIncomeScreen(
                     }
                 }
             )
-        },
-        bottomBar = {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-                MasjidPrimaryButton(
-                    onClick = { viewModel.validateAndSave() },
-                    text = stringResource(R.string.btn_save_income),
-                    icon = Icons.Outlined.CheckCircle,
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !state.isSaving
-                )
-            }
         }
     ) { innerPadding ->
         if (showDatePicker) {
@@ -109,19 +99,43 @@ fun AddIncomeScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            MasjidOutlinedTextField(
-                value = state.category,
-                onValueChange = { viewModel.onCategoryChange(it) },
-                label = "Category",
-                error = state.categoryError,
-                modifier = Modifier.fillMaxWidth()
-            )
+            Box(modifier = Modifier.fillMaxWidth()) {
+                MasjidOutlinedTextField(
+                    value = state.category,
+                    onValueChange = {},
+                    label = stringResource(id = R.string.label_category),
+                    error = state.categoryError,
+                    readOnly = true,
+                    trailingIcon = if (expanded) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .clickable { expanded = !expanded }
+                )
+                DropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    categories.forEach { category ->
+                        DropdownMenuItem(
+                            text = { Text(text = category) },
+                            onClick = {
+                                viewModel.onCategoryChange(category)
+                                expanded = false
+                            }
+                        )
+                    }
+                }
+            }
 
             if (state.category == "Other") {
                 MasjidOutlinedTextField(
                     value = state.customCategory,
                     onValueChange = { viewModel.onCustomCategoryChange(it) },
-                    label = "Bataiye kaunsi category",
+                    label = stringResource(id = R.string.label_specify_category),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -141,7 +155,7 @@ fun AddIncomeScreen(
                 label = stringResource(R.string.label_donor_name),
                 placeholder = stringResource(R.string.hint_donor_name),
                 error = state.donorNameError,
-                leadingIcon = { Icon(Icons.Outlined.Person, contentDescription = null) },
+                leadingIcon = Icons.Outlined.Person,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -150,17 +164,17 @@ fun AddIncomeScreen(
                 onValueChange = { viewModel.onOrganizationNameChange(it) },
                 label = stringResource(R.string.label_organization_name),
                 placeholder = stringResource(R.string.hint_organization_name),
-                leadingIcon = { Icon(Icons.Outlined.CorporateFare, contentDescription = null) },
+                leadingIcon =Icons.Outlined.CorporateFare,
                 modifier = Modifier.fillMaxWidth()
             )
 
             MasjidOutlinedTextField(
-                value = formatDateTime(state.selectedDateTime),
+                value = formatDate(state.selectedDateTime),
                 onValueChange = { },
                 label = stringResource(R.string.label_date_time),
                 modifier = Modifier.fillMaxWidth(),
-                trailingIcon = { Icon(Icons.Outlined.CalendarMonth, contentDescription = null) },
-                onClick = { showDatePicker = true }
+                trailingIcon = Icons.Outlined.CalendarMonth,
+                onTrailingIconClick = { showDatePicker = true }
             )
 
             MasjidOutlinedTextField(
@@ -196,6 +210,14 @@ fun AddIncomeScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 100.dp)
+            )
+
+            MasjidPrimaryButton(
+                onClick = { viewModel.validateAndSave() },
+                text = stringResource(R.string.btn_save_income),
+                icon = Icons.Outlined.CheckCircle,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !state.isSaving
             )
 
             Spacer(modifier = Modifier.height(16.dp))

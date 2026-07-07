@@ -1,11 +1,14 @@
 package com.techquantum.masjidkhata.module.history.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.ArrowDropUp
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -36,6 +39,8 @@ fun AddExpenseScreen(
 ) {
     val state by viewModel.state.collectAsState()
     var showDatePicker by remember { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf(false) }
+    val categories = listOf("Imam Tankhwah", "Naib Imam", "Muazzin", "Bijli Bill", "Taamir", "Other")
 
     LaunchedEffect(state.saveSuccess) {
         if (state.saveSuccess) {
@@ -76,22 +81,6 @@ fun AddExpenseScreen(
                     }
                 }
             )
-        },
-        bottomBar = {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-                MasjidPrimaryButton(
-                    onClick = { viewModel.validateAndSave() },
-                    text = stringResource(R.string.btn_save_expense),
-                    icon = Icons.Outlined.CheckCircle,
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !state.isSaving,
-                    containerColor = RedFill
-                )
-            }
         }
     ) { innerPadding ->
         if (showDatePicker) {
@@ -110,20 +99,44 @@ fun AddExpenseScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            MasjidOutlinedTextField(
-                value = state.category,
-                onValueChange = { viewModel.onCategoryChange(it) },
-                label = "Category",
-                error = state.categoryError,
-                focusedBorderColor = RedFill,
-                modifier = Modifier.fillMaxWidth()
-            )
+            Box(modifier = Modifier.fillMaxWidth()) {
+                MasjidOutlinedTextField(
+                    value = state.category,
+                    onValueChange = {},
+                    label = stringResource(id = R.string.label_category),
+                    error = state.categoryError,
+                    focusedBorderColor = RedFill,
+                    readOnly = true,
+                    trailingIcon = if (expanded) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .clickable { expanded = !expanded }
+                )
+                DropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    categories.forEach { category ->
+                        DropdownMenuItem(
+                            text = { Text(text = category) },
+                            onClick = {
+                                viewModel.onCategoryChange(category)
+                                expanded = false
+                            }
+                        )
+                    }
+                }
+            }
 
             if (state.category == "Other") {
                 MasjidOutlinedTextField(
                     value = state.customCategory,
                     onValueChange = { viewModel.onCustomCategoryChange(it) },
-                    label = "Bataiye kaunsi category",
+                    label = stringResource(id = R.string.label_specify_category),
                     focusedBorderColor = RedFill,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -145,8 +158,8 @@ fun AddExpenseScreen(
                 label = stringResource(R.string.label_date),
                 focusedBorderColor = RedFill,
                 modifier = Modifier.fillMaxWidth(),
-                trailingIcon = { Icon(Icons.Outlined.CalendarMonth, contentDescription = null) },
-                onClick = { showDatePicker = true }
+                trailingIcon = Icons.Outlined.CalendarMonth,
+                onTrailingIconClick = { showDatePicker = true }
             )
 
             MasjidOutlinedTextField(
@@ -156,7 +169,7 @@ fun AddExpenseScreen(
                 placeholder = stringResource(R.string.hint_paid_to),
                 error = state.paidToError,
                 focusedBorderColor = RedFill,
-                leadingIcon = { Icon(Icons.Outlined.Person, contentDescription = null) },
+                leadingIcon = Icons.Outlined.Person,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -178,6 +191,15 @@ fun AddExpenseScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 100.dp)
+            )
+
+            MasjidPrimaryButton(
+                onClick = { viewModel.validateAndSave() },
+                text = stringResource(R.string.btn_save_expense),
+                icon = Icons.Outlined.CheckCircle,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !state.isSaving,
+                containerColor = RedFill
             )
 
             Spacer(modifier = Modifier.height(16.dp))

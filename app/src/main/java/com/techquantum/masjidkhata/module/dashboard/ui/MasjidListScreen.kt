@@ -16,6 +16,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.techquantum.masjidkhata.module.dashboard.components.MasjidListHeader
 import com.techquantum.masjidkhata.module.dashboard.components.MosqueItemCard
+import com.techquantum.masjidkhata.module.dashboard.viewmodel.MasjidListState
 import com.techquantum.masjidkhata.module.dashboard.viewmodel.MasjidListViewModel
 import com.techquantum.masjidkhata.navigation.MasjidAppRoute
 import com.techquantum.masjidkhata.theme.PrimaryGreen
@@ -31,13 +32,15 @@ fun MasjidListScreen(
 
     CreamScreenWrapper(
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = { navController.navigate(MasjidAppRoute.MosqueSetup()) },
-                containerColor = PrimaryGreen,
-                contentColor = White,
-                shape = androidx.compose.foundation.shape.CircleShape
-            ) {
-                Icon(Icons.Default.Add, contentDescription = "Add Mosque")
+            if (state.mosques.isNotEmpty()) {
+                FloatingActionButton(
+                    onClick = { navController.navigate(MasjidAppRoute.MosqueSetup()) },
+                    containerColor = PrimaryGreen,
+                    contentColor = White,
+                    shape = androidx.compose.foundation.shape.CircleShape
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = "Add Mosque")
+                }
             }
         }
     ) { innerPadding ->
@@ -46,30 +49,46 @@ fun MasjidListScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            MasjidListHeader()
+            MasjidListHeader(showListHeaderContent = state.mosques.isNotEmpty())
 
-            if (state.isLoading) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = PrimaryGreen)
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = 80.dp)
-                ) {
-                    items(state.mosques) { mosqueWithBalance ->
-                        MosqueItemCard(
-                            mosque = mosqueWithBalance.mosque,
-                            balance = mosqueWithBalance.currentBalance,
-                            onManageClick = {
-                                navController.navigate(MasjidAppRoute.Dashboard(it.id))
-                            },
-                            onDeleteClick = {
-                                viewModel.deleteMosque(it)
-                            }
-                        )
+            MasjidListContent(
+                state = state,
+                viewModel = viewModel,
+                navController = navController
+            )
+        }
+    }
+}
+
+@Composable
+private fun MasjidListContent(
+    state: MasjidListState,
+    navController: NavHostController,
+    viewModel: MasjidListViewModel
+) {
+    if (state.isLoading) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(color = PrimaryGreen)
+        }
+    } else {
+        if (state.mosques.isEmpty()) {
+            EmptyDashboardScreen(onAddMasjidClick = { navController.navigate(MasjidAppRoute.MosqueSetup()) })
+        }
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 80.dp)
+        ) {
+            items(state.mosques) { mosqueWithBalance ->
+                MosqueItemCard(
+                    mosque = mosqueWithBalance.mosque,
+                    balance = mosqueWithBalance.currentBalance,
+                    onManageClick = {
+                        navController.navigate(MasjidAppRoute.Dashboard(it.id))
+                    },
+                    onDeleteClick = {
+                        viewModel.deleteMosque(it)
                     }
-                }
+                )
             }
         }
     }

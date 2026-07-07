@@ -44,7 +44,7 @@ fun DateSelectionCard(
                 StitchOutlinedTextField(
                     value = fromDate,
                     onValueChange = {},
-                    label = stringResource(R.string.label_kabse),
+                    label = stringResource(R.string.label_from_date),
                     leadingIcon = { Icon(Icons.Outlined.CalendarMonth, null) },
                     modifier = Modifier.weight(1f),
                     onClick = onFromDateClick
@@ -52,7 +52,7 @@ fun DateSelectionCard(
                 StitchOutlinedTextField(
                     value = toDate,
                     onValueChange = {},
-                    label = stringResource(R.string.label_kabtak),
+                    label = stringResource(R.string.label_to_date),
                     leadingIcon = { Icon(Icons.Outlined.CalendarMonth, null) },
                     modifier = Modifier.weight(1f),
                     onClick = onToDateClick

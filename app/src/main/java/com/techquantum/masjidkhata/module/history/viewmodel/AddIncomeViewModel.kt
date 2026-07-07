@@ -63,29 +63,29 @@ class AddIncomeViewModel @Inject constructor(
         var hasError = false
 
         if (currentState.category == "Other" && currentState.customCategory.isBlank()) {
-            _state.update { it.copy(categoryError = "Category ka naam likhein") }
+            _state.update { it.copy(categoryError = "Category name is required") }
             hasError = true
         }
 
         if (currentState.donorName.isBlank()) {
-            _state.update { it.copy(donorNameError = "Dene wale ka naam zaruri hai") }
+            _state.update { it.copy(donorNameError = "Donor name is required") }
             hasError = true
         } else if (currentState.donorName.length < 2) {
-            _state.update { it.copy(donorNameError = "Kam se kam 2 harf hone chahiye") }
+            _state.update { it.copy(donorNameError = "Name must be at least 2 characters long") }
             hasError = true
         }
 
         val amountVal = currentState.amount.toDoubleOrNull()
         if (amountVal == null) {
-            _state.update { it.copy(amountError = "Sahi raqam daalein") }
+            _state.update { it.copy(amountError = "Please enter a valid amount") }
             hasError = true
         } else if (amountVal <= 0) {
-            _state.update { it.copy(amountError = "Raqam 0 se zyada honi chahiye") }
+            _state.update { it.copy(amountError = "Amount must be greater than zero") }
             hasError = true
         }
 
         if (currentState.collectorName.isBlank()) {
-            _state.update { it.copy(collectorNameError = "Jama karne wale ka naam zaruri hai") }
+            _state.update { it.copy(collectorNameError = "Collector name is required") }
             hasError = true
         }
 

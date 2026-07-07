@@ -9,6 +9,5 @@ data class DashboardOverview(
     val totalIncome: Double,
     val totalExpense: Double,
     val balanceTrendText: String,
-    val pendingSalariesCount: Int,
     val recentTransactions: List<Transaction>
 )

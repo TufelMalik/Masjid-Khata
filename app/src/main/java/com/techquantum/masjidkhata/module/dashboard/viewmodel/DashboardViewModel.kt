@@ -36,7 +36,6 @@ data class DashboardState(
     val currentBalance: Double = 0.0,
     val thisMonthIncome: Double = 0.0,
     val thisMonthExpense: Double = 0.0,
-    val pendingSalaryCount: Int = 0,
     val recentTransactions: List<TransactionItem> = emptyList(),
     val isLoading: Boolean = true
 )
@@ -92,7 +91,6 @@ class DashboardViewModel @Inject constructor(
 
                 val mIncome = incomeDao.getIncomeForPeriod(mosqueId, startMs, endMs).first()
                 val mExpense = expenseDao.getExpenseForPeriod(mosqueId, startMs, endMs).first()
-                val paidSalaries = expenseDao.getPaidSalaryCountForPeriod(mosqueId, startMs, endMs).first()
                 
                 val incomes = incomeDao.getIncomeByMosque(mosqueId).first().take(10).map {
                     TransactionItem(it.id, TransactionType.INCOME, it.category, it.donorName, it.amount, it.dateTime, it.paymentMode)
@@ -111,7 +109,6 @@ class DashboardViewModel @Inject constructor(
                     currentBalance = totalInc - totalExp,
                     thisMonthIncome = mIncome,
                     thisMonthExpense = mExpense,
-                    pendingSalaryCount = 3 - paidSalaries,
                     recentTransactions = combined,
                     isLoading = false
                 ) }

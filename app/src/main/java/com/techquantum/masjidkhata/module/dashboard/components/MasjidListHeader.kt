@@ -18,7 +18,7 @@ import com.techquantum.masjidkhata.theme.PrimaryGreen
 import com.techquantum.masjidkhata.theme.TextSecondary
 
 @Composable
-fun MasjidListHeader() {
+fun MasjidListHeader(showListHeaderContent: Boolean) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -30,7 +30,12 @@ fun MasjidListHeader() {
                 withStyle(style = SpanStyle(color = PrimaryGreen, fontWeight = FontWeight.Bold)) {
                     append("Masjid ")
                 }
-                withStyle(style = SpanStyle(color = Color(0xFF8B6B23), fontWeight = FontWeight.Bold)) {
+                withStyle(
+                    style = SpanStyle(
+                        color = Color(0xFF8B6B23),
+                        fontWeight = FontWeight.Bold
+                    )
+                ) {
                     append("Khata")
                 }
             },
@@ -44,27 +49,29 @@ fun MasjidListHeader() {
             fontWeight = FontWeight.Medium
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        if (showListHeaderContent) {
+            Spacer(modifier = Modifier.height(24.dp))
 
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp),
-            horizontalAlignment = Alignment.Start
-        ) {
-            Text(
-                text = stringResource(id = R.string.title_my_mosques),
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.Black
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(id = R.string.desc_my_mosques),
-                fontSize = 15.sp,
-                color = TextSecondary,
-                lineHeight = 20.sp
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                horizontalAlignment = Alignment.Start
+            ) {
+                Text(
+                    text = stringResource(id = R.string.title_my_mosques),
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Black
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(id = R.string.desc_my_mosques),
+                    fontSize = 15.sp,
+                    color = TextSecondary,
+                    lineHeight = 20.sp
+                )
+            }
         }
     }
 }

@@ -7,9 +7,7 @@ sealed class MasjidAppRoute {
     @Serializable
     data object Splash : MasjidAppRoute()
     
-    @Serializable
-    data object EmptyDashboard : MasjidAppRoute()
-    
+
     @Serializable
     data class MosqueSetup(val mosqueId: Int? = null) : MasjidAppRoute()
     

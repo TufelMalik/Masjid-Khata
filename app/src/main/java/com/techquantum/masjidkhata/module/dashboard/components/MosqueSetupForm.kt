@@ -1,7 +1,11 @@
 package com.techquantum.masjidkhata.module.dashboard.components
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
@@ -9,6 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.techquantum.masjidkhata.R
@@ -17,6 +23,7 @@ import com.techquantum.masjidkhata.utils.components.MasjidOutlinedTextField
 
 @Composable
 fun MosqueSetupForm(
+    modifier: Modifier = Modifier,
     mosqueName: String,
     onMosqueNameChange: (String) -> Unit,
     address: String,
@@ -27,8 +34,7 @@ fun MosqueSetupForm(
     onRegistrationNoChange: (String) -> Unit,
     nameError: String? = null,
     addressError: String? = null,
-    contactError: String? = null,
-    modifier: Modifier = Modifier
+    contactError: String? = null
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -59,15 +65,20 @@ fun MosqueSetupForm(
                 onValueChange = onAddressChange,
                 label = stringResource(id = R.string.label_field_address),
                 error = addressError,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 80.dp),
+                keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Default),
+                maxLines = 2,
+                modifier = Modifier.fillMaxWidth(),
                 singleLine = false
             )
 
             MasjidOutlinedTextField(
                 value = contactNo,
-                onValueChange = onContactNoChange,
+                onValueChange = { newValue ->
+                    if (newValue.length <= 12) {
+                        onContactNoChange(newValue)
+                    }
+                },
+                keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number),
                 label = stringResource(id = R.string.label_field_contact),
                 error = contactError,
                 modifier = Modifier.fillMaxWidth(),
@@ -76,8 +87,13 @@ fun MosqueSetupForm(
 
             MasjidOutlinedTextField(
                 value = registrationNo,
-                onValueChange = onRegistrationNoChange,
-                label = "Registration Number (Optional)",
+                label = stringResource(id = R.string.label_field_registration),
+                onValueChange = { newValue ->
+                    if (newValue.length <= 20) {
+                        onRegistrationNoChange(newValue)
+                    }
+                },
+                keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )

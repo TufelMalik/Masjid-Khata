@@ -8,7 +8,6 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.techquantum.masjidkhata.module.dashboard.ui.DashboardScreen
-import com.techquantum.masjidkhata.module.dashboard.ui.EmptyDashboardScreen
 import com.techquantum.masjidkhata.module.dashboard.ui.MasjidListScreen
 import com.techquantum.masjidkhata.module.dashboard.ui.MosqueSetupScreen
 import com.techquantum.masjidkhata.module.history.ui.AddExpenseScreen
@@ -34,14 +33,6 @@ fun NavGraph(
     ) {
         composable<MasjidAppRoute.Splash> {
             SplashScreen(navController = navController)
-        }
-        
-        composable<MasjidAppRoute.EmptyDashboard> {
-            EmptyDashboardScreen(
-                onNavigateToSetup = {
-                    navController.navigate(MasjidAppRoute.MosqueSetup())
-                }
-            )
         }
         
         composable<MasjidAppRoute.MosqueSetup> {

@@ -56,21 +56,21 @@ class AddExpenseViewModel @Inject constructor(
         var hasError = false
 
         if (currentState.category == "Other" && currentState.customCategory.isBlank()) {
-            _state.update { it.copy(categoryError = "Category ka naam likhein") }
+            _state.update { it.copy(categoryError = "Category name is required") }
             hasError = true
         }
 
         val amountVal = currentState.amount.toDoubleOrNull()
         if (amountVal == null) {
-            _state.update { it.copy(amountError = "Sahi raqam daalein") }
+            _state.update { it.copy(amountError = "Please enter a valid amount") }
             hasError = true
         } else if (amountVal <= 0) {
-            _state.update { it.copy(amountError = "Raqam 0 se zyada honi chahiye") }
+            _state.update { it.copy(amountError = "Amount must be greater than zero") }
             hasError = true
         }
 
         if (currentState.paidTo.isBlank()) {
-            _state.update { it.copy(paidToError = "Jise ada kiya uska naam zaruri hai") }
+            _state.update { it.copy(paidToError = "Paid to name is required") }
             hasError = true
         }
 

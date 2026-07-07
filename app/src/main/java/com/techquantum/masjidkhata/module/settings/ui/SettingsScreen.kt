@@ -76,6 +76,7 @@ fun SettingsScreen(
                 }
             )
         },
+        contentWindowInsets = WindowInsets(0.dp),
         containerColor = BgCream
     ) { innerPadding ->
         LazyVerticalGrid(
@@ -128,6 +129,8 @@ fun SettingsScreen(
                 }
             }
 
+            // TODO: Pending feature, Temporary Hidden duo to the client delivery..
+            /*
             item { SettingHeader(stringResource(R.string.header_backup_restore)) }
             item {
                 Row(
@@ -145,7 +148,7 @@ fun SettingsScreen(
                         Text("Data mahfooz rakhein", fontSize = 12.sp, color = TextSecondary)
                     }
                 }
-            }
+            }*/
 
             item { SettingHeader(stringResource(R.string.header_danger_zone), isDanger = true) }
             item {

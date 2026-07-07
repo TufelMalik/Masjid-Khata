@@ -25,7 +25,6 @@ class DashboardRepositoryImpl : DashboardRepository {
             totalIncome = 85200.0,
             totalExpense = 32450.0,
             balanceTrendText = "+4.2% mahina-ba-mahina",
-            pendingSalariesCount = 3,
             recentTransactions = listOf(
                 Transaction("1", R.string.tx_juma_chanda, "15 June 2025", 12400.0, true, IconType.VOLUNTEER_ACTIVISM, R.string.cat_chanda, "Cash"),
                 Transaction("2", R.string.tx_bijli_bill, "14 June 2025", 4500.0, false, IconType.ELECTRIC_BOLT, R.string.cat_bijli, "Bank"),

@@ -1,23 +1,31 @@
 package com.techquantum.masjidkhata.utils.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.techquantum.masjidkhata.theme.Divider
 import com.techquantum.masjidkhata.theme.PrimaryGreen
 import com.techquantum.masjidkhata.theme.RedFill
+import com.techquantum.masjidkhata.theme.TextPrimary
 import com.techquantum.masjidkhata.theme.TextSecondary
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MasjidOutlinedTextField(
     value: String,
@@ -25,87 +33,82 @@ fun MasjidOutlinedTextField(
     label: String,
     modifier: Modifier = Modifier,
     placeholder: String? = null,
-    leadingIcon: @Composable (() -> Unit)? = null,
-    trailingIcon: @Composable (() -> Unit)? = null,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    leadingIcon: ImageVector? = null,
+    trailingIcon: ImageVector? = null,
+    onLeadingIconClick: (() -> Unit)? = null,
+    onTrailingIconClick: (() -> Unit)? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     singleLine: Boolean = true,
+    maxLines: Int = 1,
     error: String? = null,
     readOnly: Boolean = false,
     enabled: Boolean = true,
-    onClick: (() -> Unit)? = null,
     focusedBorderColor: Color = PrimaryGreen,
     unfocusedBorderColor: Color = Divider,
     containerColor: Color = Color.White
 ) {
     Column(modifier = modifier) {
-        if (onClick != null) {
-            Surface(
-                onClick = onClick,
-                color = Color.Transparent,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                OutlinedTextField(
-                    value = value,
-                    onValueChange = onValueChange,
-                    label = { Text(label) },
-                    placeholder = placeholder?.let { { Text(it) } },
-                    leadingIcon = leadingIcon,
-                    trailingIcon = trailingIcon,
-                    keyboardOptions = keyboardOptions,
-                    visualTransformation = visualTransformation,
-                    singleLine = singleLine,
-                    isError = error != null,
-                    readOnly = true,
-                    enabled = false, // Disable to prevent keyboard but allow surface click
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        disabledBorderColor = if (error != null) RedFill else unfocusedBorderColor,
-                        disabledLabelColor = if (error != null) RedFill else TextSecondary,
-                        disabledTextColor = LocalContentColor.current,
-                        disabledContainerColor = containerColor,
-                        disabledPlaceholderColor = TextSecondary,
-                        disabledLeadingIconColor = TextSecondary,
-                        disabledTrailingIconColor = TextSecondary
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            label = { Text(label) },
+            placeholder = placeholder?.let { { Text(it) } },
+            leadingIcon = leadingIcon?.let { icon ->
+                {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(24.dp)
+                            .then(
+                                if (onLeadingIconClick != null) {
+                                    Modifier
+                                        .clip(CircleShape)
+                                        .clickable { onLeadingIconClick() }
+                                } else Modifier
+                            )
                     )
-                )
-            }
-        } else {
-            OutlinedTextField(
-                value = value,
-                onValueChange = onValueChange,
-                label = { Text(label) },
-                placeholder = placeholder?.let { { Text(it) } },
-                leadingIcon = leadingIcon,
-                trailingIcon = trailingIcon,
-                keyboardOptions = keyboardOptions,
-                visualTransformation = visualTransformation,
-                singleLine = singleLine,
-                isError = error != null,
-                readOnly = readOnly,
-                enabled = enabled,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(10.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = focusedBorderColor,
-                    unfocusedBorderColor = if (error != null) RedFill else unfocusedBorderColor,
-                    focusedLabelColor = if (error != null) RedFill else focusedBorderColor,
-                    unfocusedLabelColor = if (error != null) RedFill else TextSecondary,
-                    focusedContainerColor = containerColor,
-                    unfocusedContainerColor = containerColor,
-                    errorBorderColor = RedFill,
-                    errorLabelColor = RedFill
-                )
+                }
+            },
+            trailingIcon = trailingIcon?.let { icon ->
+                {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(24.dp)
+                            .then(
+                                if (onTrailingIconClick != null) {
+                                    Modifier
+                                        .clip(CircleShape)
+                                        .clickable { onTrailingIconClick() }
+                                } else Modifier
+                            )
+                    )
+                }
+            },
+            keyboardActions = keyboardActions,
+            keyboardOptions = keyboardOptions,
+            maxLines = maxLines,
+            visualTransformation = visualTransformation,
+            singleLine = singleLine,
+            isError = error != null,
+            readOnly = readOnly,
+            enabled = enabled,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(10.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = focusedBorderColor,
+                unfocusedBorderColor = if (error != null) RedFill else unfocusedBorderColor,
+                focusedLabelColor = focusedBorderColor,
+                unfocusedLabelColor = TextSecondary,
+                focusedContainerColor = containerColor,
+                unfocusedContainerColor = containerColor,
+                focusedTextColor = TextPrimary,
+                unfocusedTextColor = TextPrimary
             )
-        }
-        if (error != null) {
-            Text(
-                text = error,
-                color = RedFill,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(start = 8.dp, top = 4.dp)
-            )
-        }
+        )
     }
 }

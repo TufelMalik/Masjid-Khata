@@ -39,6 +39,7 @@ fun HistoryScreen(
     val state by viewModel.state.collectAsState()
 
     Scaffold(
+        modifier = Modifier.imePadding(),
         topBar = {
             CenterAlignedTopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -54,6 +55,7 @@ fun HistoryScreen(
                 }
             )
         },
+        contentWindowInsets = WindowInsets(0.dp),
         containerColor = BgCream
     ) { innerPadding ->
         Column(
@@ -104,17 +106,17 @@ fun HistoryScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 FilterChipItem(
-                    label = "Sab",
+                    label = stringResource(id = R.string.filter_all),
                     isSelected = state.filterType == FilterType.ALL,
                     onClick = { viewModel.onFilterTypeChange(FilterType.ALL) }
                 )
                 FilterChipItem(
-                    label = "Aamdan",
+                    label = stringResource(id = R.string.filter_income),
                     isSelected = state.filterType == FilterType.INCOME,
                     onClick = { viewModel.onFilterTypeChange(FilterType.INCOME) }
                 )
                 FilterChipItem(
-                    label = "Kharcha",
+                    label = stringResource(id = R.string.filter_expense),
                     isSelected = state.filterType == FilterType.EXPENSE,
                     onClick = { viewModel.onFilterTypeChange(FilterType.EXPENSE) }
                 )
@@ -129,7 +131,7 @@ fun HistoryScreen(
             } else if (state.filteredTransactions.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
-                        text = if (state.searchQuery.isEmpty()) "Koi record nahi mila" else "Yeh naam ya rasid nahi mila",
+                        text = if (state.searchQuery.isEmpty()) stringResource(id = R.string.msg_no_records_found) else stringResource(id = R.string.msg_no_search_results),
                         color = TextSecondary
                     )
                 }

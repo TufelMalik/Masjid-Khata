@@ -26,13 +26,6 @@ interface ExpenseDao {
     """)
     fun getExpenseForPeriod(mosqueId: Int, startMs: Long, endMs: Long): Flow<Double>
 
-    @Query("""
-        SELECT COUNT(DISTINCT category) FROM expense_entries 
-        WHERE mosqueId = :mosqueId 
-        AND date BETWEEN :startMs AND :endMs
-        AND category IN ('Imam Salary', 'Naib Imam Salary', 'Muazzin Salary')
-    """)
-    fun getPaidSalaryCountForPeriod(mosqueId: Int, startMs: Long, endMs: Long): Flow<Int>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertExpense(expense: ExpenseEntity): Long

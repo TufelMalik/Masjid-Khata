@@ -83,17 +83,17 @@ class MosqueSetupViewModel @Inject constructor(
         var hasError = false
 
         if (currentState.name.isBlank()) {
-            _state.update { it.copy(nameError = "Masjid ka naam zaruri hai") }
+            _state.update { it.copy(nameError = "Mosque name is required") }
             hasError = true
         }
 
         if (currentState.address.isBlank()) {
-            _state.update { it.copy(addressError = "Pata zaruri hai") }
+            _state.update { it.copy(addressError = "Address is required") }
             hasError = true
         }
 
         if (currentState.contact.isNotBlank() && currentState.contact.length != 10) {
-            _state.update { it.copy(contactError = "10 angka ka sahi number daalein") }
+            _state.update { it.copy(contactError = "Please enter a valid 10-digit number") }
             hasError = true
         }
 

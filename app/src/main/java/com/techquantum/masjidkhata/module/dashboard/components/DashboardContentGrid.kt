@@ -10,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavHostController
 import com.techquantum.masjidkhata.R
 import com.techquantum.masjidkhata.module.dashboard.viewmodel.DashboardState
 import com.techquantum.masjidkhata.module.dashboard.viewmodel.DashboardViewModel
@@ -24,8 +23,7 @@ import com.techquantum.masjidkhata.utils.components.MasjidCard
 fun DashboardContentGrid(
     paddingValues: PaddingValues,
     state: DashboardState,
-    viewModel: DashboardViewModel,
-    navController: NavHostController
+    viewModel: DashboardViewModel
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
@@ -36,7 +34,7 @@ fun DashboardContentGrid(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // 1. Month Controller
+        // Month Controller
         item(span = { GridItemSpan(maxLineSpan) }) {
             // MonthSelector might need update to accept year/month
             // For now I'll just pass them
@@ -56,14 +54,14 @@ fun DashboardContentGrid(
             )
         }
 
-        // 2. Total Balance Card
+        // Total Balance Card
         item(span = { GridItemSpan(maxLineSpan) }) {
             BalanceSummaryCard(
                 totalBalance = state.currentBalance
             )
         }
 
-        // 3. Summary Cards (Income & Expense)
+        // Summary Cards (Income & Expense)
         item {
             QuickSummaryCard(
                 title = stringResource(id = R.string.label_income_heading),
@@ -79,17 +77,7 @@ fun DashboardContentGrid(
             )
         }
 
-        // 4. Pending Salary Banner
-        if (state.pendingSalaryCount > 0) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                PendingSalaryBanner(
-                    pendingCount = state.pendingSalaryCount,
-                    onClick = { viewModel.onHistoryClicked() }
-                )
-            }
-        }
-
-        // 5. Action Buttons
+        // Action Buttons
         item(span = { GridItemSpan(maxLineSpan) }) {
             ActionButtonsRow(
                 onAddIncome = { viewModel.onAddIncomeClicked() },
@@ -97,14 +85,14 @@ fun DashboardContentGrid(
             )
         }
 
-        // 6. Recent Transactions Header
+        // Recent Transactions Header
         item(span = { GridItemSpan(maxLineSpan) }) {
             RecentTransactionsHeader(
                 onViewAll = { viewModel.onHistoryClicked() }
             )
         }
 
-        // 7. Recent Transactions List
+        // Recent Transactions List
         if (state.recentTransactions.isNotEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 MasjidCard(
@@ -126,7 +114,7 @@ fun DashboardContentGrid(
         } else {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(
-                    text = "Abhi tak koi lain-dain nahi",
+                    text = stringResource(id = R.string.msg_no_transactions_yet),
                     modifier = Modifier.padding(16.dp),
                     color = com.techquantum.masjidkhata.theme.TextSecondary
                 )

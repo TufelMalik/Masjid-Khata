@@ -50,7 +50,7 @@ fun MosqueSetupScreenPreview1000() {
 @Composable
 fun EmptyDashboardScreenPreview1000() {
     MasjidKhataTheme {
-        EmptyDashboardScreen(onNavigateToSetup = {})
+        EmptyDashboardScreen(onAddMasjidClick = {})
     }
 }
 

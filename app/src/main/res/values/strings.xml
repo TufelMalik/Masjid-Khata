@@ -14,47 +14,45 @@
 
     <!-- Dashboard -->
     <string name="title_dashboard">MasjidKhata</string>
-    <string name="desc_app_tagline">Apni Masjid ka Hisab, Aasaan aur Saaf</string>
-    <string name="label_balance_heading">MAUJUDA BAKIYA</string>
-    <string name="label_income_heading">Kul Aamdan</string>
-    <string name="label_expense_heading">Kul Kharcha</string>
-    <string name="label_salaries_pending">%1$d Tankhwahein Baaki Hain</string>
-    <string name="label_salaries_pending_sub">Staff ki adayi jald karein</string>
-    <string name="btn_add_income_action">Aamdan Darj</string>
-    <string name="btn_add_expense_action">Kharcha Darj</string>
-    <string name="header_recent_transactions">Haliya Lenden</string>
-    <string name="btn_view_all_transactions">Sab Dekhein</string>
+    <string name="desc_app_tagline">Your Mosque\'s Accounting, Easy and Transparent</string>
+    <string name="label_balance_heading">CURRENT BALANCE</string>
+    <string name="label_income_heading">Total Income</string>
+    <string name="label_expense_heading">Total Expense</string>
+    <string name="btn_add_income_action">Record Income</string>
+    <string name="btn_add_expense_action">Record Expense</string>
+    <string name="header_recent_transactions">Recent Transactions</string>
+    <string name="btn_view_all_transactions">View All</string>
 
     <!-- History / Transactions -->
-    <string name="title_history">Lain-Dain ki Fehrist</string>
-    <string name="hint_search_transactions">Nam ya rasid se dhundein…</string>
-    <string name="filter_all">Sab</string>
-    <string name="filter_income">Aamdan</string>
-    <string name="filter_expense">Kharcha</string>
-    <string name="filter_this_month">Is Maah</string>
-    <string name="filter_last_month">Pichla Maah</string>
+    <string name="title_history">Transaction History</string>
+    <string name="hint_search_transactions">Search by name or receipt number…</string>
+    <string name="filter_all">All</string>
+    <string name="filter_income">Income</string>
+    <string name="filter_expense">Expense</string>
+    <string name="filter_this_month">This Month</string>
+    <string name="filter_last_month">Last Month</string>
     <string name="label_selection_count">%1$d Selected</string>
 
     <!-- Reports -->
-    <string name="title_reports">Report aur Export</string>
-    <string name="header_presets">Tez Chunaav (Presets)</string>
+    <string name="title_reports">Reports &amp; Export</string>
+    <string name="header_presets">Quick Selection (Presets)</string>
     <string name="preset_this_month">This Month</string>
     <string name="preset_last_month">Last Month</string>
     <string name="preset_income_only">Income Only</string>
     <string name="preset_expense_only">Expense Only</string>
-    <string name="label_date_range_picker">Apni Tarikh Chunein</string>
-    <string name="label_kabse">Kabse</string>
-    <string name="label_kabtak">Kabtak</string>
+    <string name="label_date_range_picker">Choose Custom Date Range</string>
+    <string name="label_from_date">From Date</string>
+    <string name="label_to_date">To Date</string>
     <string name="label_preview">PREVIEW</string>
     <string name="label_net_balance">Net Balance</string>
-    <string name="header_export">Export Karein</string>
+    <string name="header_export">Export Report</string>
     <string name="btn_print_report">Print Report</string>
     <string name="btn_export_pdf">PDF</string>
     <string name="btn_export_csv">CSV</string>
     <string name="label_share_committee">Share with Committee:</string>
 
     <!-- Settings -->
-    <string name="title_settings">Settings / Idaraat</string>
+    <string name="title_settings">Settings &amp; Administration</string>
     <string name="header_mosque_info">Mosque Info</string>
     <string name="header_security">Security</string>
     <string name="label_app_lock">App Lock</string>
@@ -67,21 +65,21 @@
     <string name="label_version">Version</string>
     <string name="label_developer">Developer</string>
     <string name="header_danger_zone">Danger Zone</string>
-    <string name="btn_delete_all_data">Sab Data Mitayen</string>
+    <string name="btn_delete_all_data">Erase All Data</string>
 
     <!-- Dialogs -->
-    <string name="dialog_delete_title">Sab Data Mitayen?</string>
-    <string name="dialog_delete_text">Kya aap waqai sabhi lenden aur settings mitaana chahte hain? Yeh dobara wapas nahi aayega.</string>
-    <string name="dialog_btn_delete_confirm">Haan, Mitao</string>
-    <string name="dialog_btn_delete_cancel">Nahi</string>
+    <string name="dialog_delete_title">Erase All Data?</string>
+    <string name="dialog_delete_text">Are you sure you want to delete all transactions and settings? This action is permanent and cannot be undone.</string>
+    <string name="dialog_btn_delete_confirm">Yes, Delete</string>
+    <string name="dialog_btn_delete_cancel">No</string>
 
     <!-- Forms / Edit Screens -->
-    <string name="title_add_income">Aamdan Darj Karein</string>
-    <string name="title_add_expense">Kharcha Darj Karein</string>
+    <string name="title_add_income">Record Income</string>
+    <string name="title_add_expense">Record Expense</string>
     <string name="label_category_selection">Category Selection</string>
     <string name="label_income_amount">Amount (₹)</string>
     <string name="label_expense_amount">Amount (₹)</string>
-    <string name="label_category">Expense Category</string>
+    <string name="label_category">Category</string>
     <string name="label_date">Date</string>
     <string name="label_donor_name">Donor Name *</string>
     <string name="hint_donor_name">Enter full name</string>
@@ -94,7 +92,7 @@
     <string name="hint_paid_to">Name or Organization</string>
     <string name="label_payment_mode">Payment Mode</string>
     <string name="label_receipt_no">Receipt No.</string>
-    <string name="hint_receipt_no">e.g. MK–2023–001</string>
+    <string name="hint_receipt_no">e.g. MK–2023-001</string>
     <string name="label_note">Remarks</string>
     <string name="hint_note">Add additional details.</string>
     <string name="label_remarks">Remarks</string>
@@ -104,26 +102,43 @@
     <string name="label_upload_formats">PDF, JPG or PNG (Max 5MB)</string>
     <string name="label_attachment">Attachment (Receipt Photo)</string>
     <string name="label_click_to_upload">Click to capture or upload image</string>
-    <string name="btn_save_income">Aamdan Saave Karein</string>
-    <string name="btn_save_expense">Kharcha Saave Karein</string>
+    <string name="label_specify_category">Specify category</string>
+    <string name="btn_save_income">Save Income</string>
+    <string name="btn_save_expense">Save Expense</string>
     <string name="btn_save_caps">SAVE</string>
+    <string name="btn_save_changes">Save Changes</string>
+
+    <!-- Errors -->
+    <string name="error_mosque_name_required">Mosque name is required</string>
+    <string name="error_address_required">Address is required</string>
+    <string name="error_category_required">Category name is required</string>
+    <string name="error_invalid_amount">Please enter a valid amount</string>
+    <string name="error_amount_greater_than_zero">Amount must be greater than zero</string>
+    <string name="error_donor_name_required">Donor name is required</string>
+    <string name="error_name_too_short">Name must be at least 2 characters long</string>
+    <string name="error_paid_to_required">Paid to name is required</string>
+    <string name="error_contact_invalid">Please enter a valid 10-digit number</string>
 
     <!-- Mosque Setup -->
     <string name="title_mosque_setup">Mosque Setup</string>
-    <string name="label_mosque_setup_header">Masjid ki Jankari Bharein</string>
-    <string name="label_field_mosque_name">Masjid ka Naam*</string>
-    <string name="label_field_address">Pata / Address*</string>
-    <string name="label_field_committee">Committee ka Naam (Optional)</string>
+    <string name="label_mosque_setup_header">Enter Mosque Details</string>
+    <string name="label_field_mosque_name">Mosque Name*</string>
+    <string name="label_field_address">Address*</string>
+    <string name="label_field_committee">Committee Name (Optional)</string>
     <string name="label_field_contact">Contact Number (Optional)</string>
-    <string name="label_field_registration">Registration No</string>
-    <string name="btn_save_mosque_setup">Shuru Karein</string>
-    <string name="btn_start_mosque">Shuru Karein</string>
+    <string name="label_field_registration">Registration No.</string>
+    <string name="btn_save_mosque_setup">Get Started</string>
+    <string name="btn_start_mosque">Get Started</string>
 
     <!-- Masjid List -->
     <string name="title_my_mosques">My Mosques</string>
     <string name="desc_my_mosques">Manage the financial stewardship of your registered mosques.</string>
     <string name="label_current_balance">CURRENT BALANCE</string>
     <string name="btn_manage">Manage</string>
+    <string name="dialog_delete_mosque_title">Delete Mosque?</string>
+    <string name="dialog_delete_mosque_message">Deleting %1$s will permanently remove all its data (income and expenses).</string>
+    <string name="btn_confirm_delete">Yes, Delete</string>
+    <string name="btn_cancel">No</string>
 
     <!-- Empty Mosque List -->
     <string name="title_no_mosques">No Mosques Found</string>
@@ -132,42 +147,44 @@
     <string name="subtitle_trusted_financial">TRUSTED FINANCIAL STEWARDSHIP</string>
 
     <!-- Change PIN -->
-    <string name="title_change_pin">PIN Badlein (Change PIN)</string>
+    <string name="title_change_pin">Change Security PIN</string>
     <string name="label_securing_treasury">Securing Your Treasury</string>
     <string name="label_securing_treasury_sub">Update your administrative PIN to maintain financial stewardship and security.</string>
-    <string name="label_field_current_pin">Purana PIN (Old PIN)</string>
+    <string name="label_field_current_pin">Old PIN</string>
     <string name="label_current_pin_sub">Enter the 4-digit code you use currently.</string>
-    <string name="label_field_new_pin">Naya PIN (New PIN)</string>
-    <string name="label_field_confirm_pin">Confirm Naya PIN</string>
-    <string name="btn_save_pin">PIN Mehfooz Karein (Save PIN)</string>
+    <string name="label_field_new_pin">New PIN</string>
+    <string name="label_field_confirm_pin">Confirm New PIN</string>
+    <string name="btn_save_pin">Save PIN</string>
 
     <!-- Backup Screen -->
     <string name="title_backup_screen">Backup &amp; Restore</string>
     <string name="label_local_backup_title">Local Backup &amp; Restore</string>
-    <string name="label_local_backup_desc">Apne data ki copy local storage mein save karein taake zaroorat padhne par dobara haasil kiya jaa sake.</string>
+    <string name="label_local_backup_desc">Save a copy of your data to local device storage to recover it whenever needed.</string>
     <string name="label_backup_info_title">Ensure Your Financial Data is Safe</string>
+    <string name="header_available_backups">Available Local Backups</string>
     <string name="label_backup_info_desc">Regular local backups are essential for mosque transparency.</string>
     <string name="btn_create_backup_now">Create Backup Now</string>
-    <string name="btn_restore">Restore</string>
-    <string name="header_available_backups">AVAILABLE LOCAL BACKUPS</string>
 
-    <!-- Pin Entry Screen -->
-    <string name="title_pin_entry">Suraksha PIN Darj Karein</string>
-    <string name="desc_pin_entry">App kholne ke liye apna security PIN enter karein</string>
-    <string name="error_invalid_pin">Galat PIN! Dubara koshish karein.</string>
+    <!-- PIN Entry -->
+    <string name="title_pin_entry">Enter Security PIN</string>
+    <string name="label_pin_entry_header">Enter your 4-digit security PIN to unlock the application.</string>
+    <string name="desc_pin_entry">Please enter your PIN Code.</string>
 
-    <string name="label_mosque_name_default">Jama Masjid, Bharuch</string>
-    <string name="label_trend_monthly">+4.2%% mahina-ba-mahina</string>
-    <string name="btn_add_income_action_full">Aamdan Darj Karein</string>
-    <string name="btn_add_expense_action_full">Kharcha Darj Karein</string>
-    <string name="label_kul_aamdan">Kul Aamdan</string>
-    <string name="label_kul_kharcha">Kul Kharcha</string>
+    <!-- Extra dynamic items context references -->
+    <string name="label_total_income">Total Income</string>
+    <string name="label_total_expense">Total Expense</string>
+    <string name="btn_add_income_action_full">Add Income</string>
+    <string name="btn_add_expense_action_full">Add Outcome</string>
+    <string name="msg_no_transactions_yet">No transactions yet</string>
+    <string name="msg_no_records_found">No records found</string>
+    <string name="msg_no_search_results">No results found for this name or receipt</string>
 
-    <string name="tx_juma_chanda">Juma Chanda</string>
-    <string name="tx_bijli_bill">Bijli Bill</string>
-    <string name="tx_marammat">Ghusalkhana Marammat</string>
-    <string name="tx_zunair_chanda">Zunair Ahmed (Chanda)</string>
-    <string name="cat_chanda">Chanda</string>
-    <string name="cat_bijli">Bijli</string>
-    <string name="cat_repair">Repair</string>
+    <!-- Dynamic Dashboard Mocks (Retro-fitted to reference cleanly) -->
+    <string name="tx_juma_chanda">Juma Collection</string>
+    <string name="tx_bijli_bill">Electricity Bill</string>
+    <string name="tx_marammat">Ablution Area Repairs</string>
+    <string name="tx_zunair_chanda">Zunair Ahmed (Donation)</string>
+    <string name="cat_chanda">Donation</string>
+    <string name="cat_bijli">Utility</string>
+    <string name="cat_repair">Maintenance</string>
 </resources>

@@ -49,13 +49,8 @@ fun MosqueSetupScreen(
     }
 
     Scaffold(
-        bottomBar = {
-            BottomPinnedButton(
-                text = if (state.mosqueId == null || state.mosqueId == 0) stringResource(id = R.string.btn_start_mosque) else "Tabdeeli Mahfooz Karein",
-                onClick = { viewModel.saveMosque() },
-                isLoading = state.isSaving
-            )
-        },
+        modifier = Modifier.imePadding(),
+        contentWindowInsets = WindowInsets(0.dp),
         containerColor = BgCream
     ) { innerPadding ->
         LazyVerticalGrid(
@@ -83,6 +78,14 @@ fun MosqueSetupScreen(
                     nameError = state.nameError,
                     addressError = state.addressError,
                     contactError = state.contactError
+                )
+            }
+
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                BottomPinnedButton(
+                    text = if (state.mosqueId == null || state.mosqueId == 0) stringResource(id = R.string.btn_start_mosque) else stringResource(id = R.string.btn_save_changes),
+                    onClick = { viewModel.saveMosque() },
+                    isLoading = state.isSaving
                 )
             }
         }

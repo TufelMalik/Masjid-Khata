@@ -35,7 +35,12 @@ fun ReportPreviewCard(
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Column {
-                    Text(mosqueName, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = PrimaryGreen)
+                    Text(
+                        mosqueName,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = PrimaryGreen
+                    )
                     Text("$fromDate - $toDate", fontSize = 12.sp, color = TextSecondary)
                 }
                 Badge(containerColor = GreenTint) {
@@ -49,16 +54,33 @@ fun ReportPreviewCard(
             HorizontalDivider(color = BorderColor)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(stringResource(R.string.label_income_heading), color = TextSecondary)
-                Text("₹${formatIndianAmount(totalIncome)}", color = PrimaryGreen, fontWeight = FontWeight.Bold)
+                Text(
+                    formatIndianAmount(totalIncome),
+                    color = PrimaryGreen,
+                    fontWeight = FontWeight.Bold
+                )
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(stringResource(R.string.label_expense_heading), color = TextSecondary)
-                Text("₹${formatIndianAmount(totalExpense)}", color = RedFill, fontWeight = FontWeight.Bold)
+                Text(
+                    formatIndianAmount(totalExpense),
+                    color = RedFill,
+                    fontWeight = FontWeight.Bold
+                )
             }
             HorizontalDivider(color = BorderColor)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(stringResource(R.string.label_net_balance), fontWeight = FontWeight.Bold)
-                Text("₹${formatIndianAmount(netBalance)}", color = PrimaryGreen, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    formatIndianAmount(netBalance),
+                    color = PrimaryGreen,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
     }

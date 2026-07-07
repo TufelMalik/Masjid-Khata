@@ -2,6 +2,7 @@ package com.techquantum.masjidkhata.module.splash
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -10,9 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Mosque
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -21,9 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import com.techquantum.masjidkhata.R
 import com.techquantum.masjidkhata.module.splash.viewmodel.SplashNavigationEvent
 import com.techquantum.masjidkhata.module.splash.viewmodel.SplashViewModel
 import com.techquantum.masjidkhata.navigation.MasjidAppRoute
@@ -41,10 +41,9 @@ fun SplashScreen(
             targetValue = 1f,
             animationSpec = tween(durationMillis = 1000)
         )
-        
+
         viewModel.navigationEvent.collect { event ->
             val route = when (event) {
-                SplashNavigationEvent.EmptyDashboard -> MasjidAppRoute.EmptyDashboard
                 SplashNavigationEvent.PinEntry -> MasjidAppRoute.PinEntry
                 SplashNavigationEvent.MasjidList -> MasjidAppRoute.MasjidList
             }
@@ -73,15 +72,12 @@ fun SplashScreen(
                 modifier = Modifier
                     .size(295.dp)
                     .clip(CircleShape)
-                    .border(width = 4.dp, color = Color.White, shape = CircleShape)
-                    .background(PrimaryGreen),
+                    .border(width = 4.dp, color = Color.White, shape = CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.Mosque,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(180.dp)
+                Image(
+                    painter = painterResource(R.drawable.ic_logo),
+                    contentDescription = null
                 )
             }
         }
